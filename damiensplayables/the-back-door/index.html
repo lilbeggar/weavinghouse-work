@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The back door</title>
+<style>
+  :root{
+    --paper:#e9e3d4; --lit:#d6cbae; --soft:#96907f; --line:#3d382e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(120% 70% at 50% -20%, #2a2820 0%, #1a1814 50%, #100f0c 100%);
+    color:var(--paper); font-family:Georgia,"Iowan Old Style",serif;
+    -webkit-font-smoothing:antialiased; min-height:100%;
+    overscroll-behavior:none;
+  }
+  #app{max-width:620px;margin:0 auto;padding:max(28px,env(safe-area-inset-top,0px)) 0 max(48px,env(safe-area-inset-bottom,0px))}
+  main{padding:0 20px}
+  #stage{margin:0 0 12px;border:1px solid var(--line);border-radius:2px;overflow:hidden;
+    background:linear-gradient(180deg,#15140f,#0f0e0a);
+    touch-action:none;-webkit-user-select:none;user-select:none}
+  #stage svg{display:block;width:100%;height:auto}
+  #hint{min-height:0;margin:0 0 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6d6759}
+
+  /* what just changed sits next to the controls; the older beats fall away below them */
+  #now{margin:0 0 16px}
+  #now p{margin:0;font-size:17.5px;line-height:1.66;color:#eae4d5;animation:in .4s ease}
+  #past{margin:22px 0 0;padding-top:16px;border-top:1px solid #2b271f}
+  #past p{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:#a9a293;opacity:.3}
+  @keyframes in{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+
+  #panel{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  button{
+    appearance:none;cursor:pointer;text-align:left;width:100%;
+    background:rgba(0,0,0,.18);border:1px solid #4b4436;border-radius:2px;
+    padding:13px 15px;color:var(--lit);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+    transition:background .15s,border-color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button:hover{background:rgba(255,255,255,.05);border-color:#675e4a}
+  button:disabled{opacity:.35;cursor:default}
+  .end{color:#c8c0ad}
+  .end b{color:#eae4d5;font-weight:normal}
+  .end p{font-size:16px;line-height:1.66;margin:0 0 14px}
+
+  /* scene */
+  #leaf{transition:transform .42s cubic-bezier(.2,.7,.3,1)}
+  #tipOut{transition:opacity .18s ease}
+  #holeFill{transition:opacity .18s ease}
+  #leafShade{transition:opacity .36s ease}
+</style>
+</head>
+<body>
+<div id="app">
+  <main>
+    <div id="stage">
+      <svg viewBox="0 0 720 520" role="img" aria-label="A back door in its frame, hanging low">
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3b3a33"/><stop offset="1" stop-color="#2c2b25"/>
+          </linearGradient>
+          <linearGradient id="leafpaint" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#33434a"/><stop offset=".55" stop-color="#3d5058"/><stop offset="1" stop-color="#2b373d"/>
+          </linearGradient>
+          <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d9bd78"/><stop offset="1" stop-color="#8f7639"/>
+          </linearGradient>
+          <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8e949a"/><stop offset=".4" stop-color="#e2e7e9"/><stop offset="1" stop-color="#8b9195"/>
+          </linearGradient>
+          <linearGradient id="steelin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c3cacd"/><stop offset="1" stop-color="#6f767a"/>
+          </linearGradient>
+          <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#05060a" stop-opacity=".62"/><stop offset="1" stop-color="#05060a" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#05070a"/><stop offset="1" stop-color="#0d1216"/>
+          </linearGradient>
+        </defs>
+
+        <!-- the opening: dark beyond -->
+        <rect x="90" y="90" width="540" height="380" fill="url(#dark)"/>
+
+        <!-- frame -->
+        <rect x="48" y="48" width="42" height="442" fill="url(#wall)"/>
+        <rect x="630" y="48" width="42" height="442" fill="url(#wall)"/>
+        <rect x="48" y="48" width="624" height="42" fill="#34332c"/>
+        <rect x="90" y="470" width="540" height="20" fill="#4a453a"/>
+
+        <!-- door leaf (rides on the drop) -->
+        <g id="leaf" transform="translate(0 26)">
+          <rect x="90" y="90" width="540" height="354" fill="url(#leafpaint)" stroke="#12170f" stroke-width="1"/>
+          <!-- inner panels -->
+          <rect x="116" y="118" width="212" height="132" fill="none" stroke="#263238" stroke-width="6"/>
+          <rect x="392" y="118" width="212" height="132" fill="none" stroke="#263238" stroke-width="6"/>
+          <rect x="116" y="280" width="212" height="132" fill="none" stroke="#263238" stroke-width="6"/>
+          <rect x="392" y="280" width="212" height="132" fill="none" stroke="#263238" stroke-width="6"/>
+          <!-- worn band on the door's edge, under the strip. Rides with the leaf. -->
+          <rect x="606" y="140" width="16" height="136" fill="url(#steel)" opacity=".9"/>
+          <rect x="608" y="144" width="3" height="128" fill="#f2f5f6" opacity=".5"/>
+          <!-- the bolt housing, in the door's edge at hip height -->
+          <g id="housing">
+            <rect x="592" y="300" width="38" height="34" rx="2" fill="url(#brass)" stroke="#4a3c18" stroke-width="1"/>
+            <rect x="617" y="312" width="6" height="10" rx="1" fill="#57471f"/>
+            <circle cx="599" cy="307" r="1.7" fill="#6b5626"/>
+            <circle cx="599" cy="327" r="1.7" fill="#6b5626"/>
+          </g>
+          <!-- lever handle on the door -->
+          <rect x="560" y="352" width="34" height="11" rx="3" fill="#c9a95f" stroke="#4a3c18" stroke-width="1"/>
+        </g>
+
+        <!-- shadow the leaf throws onto the frame -->
+        <rect id="leafShade" x="630" y="90" width="16" height="380" fill="url(#shade)" opacity="1"/>
+
+        <!-- the plate on the frame the bolt goes into -->
+        <g id="strikePlate">
+          <rect x="628" y="292" width="44" height="52" rx="2" fill="url(#steel)" stroke="#2b2f33" stroke-width="1"/>
+          <rect x="632" y="296" width="36" height="44" rx="1.5" fill="#4a4f53"/>
+          <rect id="hole" x="636" y="306" width="30" height="24" fill="#07090b"/>
+          <rect x="636" y="306" width="30" height="5" fill="#000" opacity=".55"/>
+          <circle cx="636" cy="298" r="1.8" fill="#5b6165"/>
+          <circle cx="664" cy="298" r="1.8" fill="#5b6165"/>
+          <circle cx="636" cy="338" r="1.8" fill="#5b6165"/>
+          <circle cx="664" cy="338" r="1.8" fill="#5b6165"/>
+        </g>
+
+        <!-- the bolt sitting in the hole (caught) -->
+        <g id="holeFill" opacity="0">
+          <rect x="636" y="307" width="30" height="22" fill="url(#steelin)"/>
+          <rect x="636" y="307" width="30" height="3" fill="#000" opacity=".4"/>
+          <rect x="648" y="307" width="2" height="22" fill="#f4f7f8" opacity=".35"/>
+        </g>
+
+        <!-- the bolt out and low, stopped on the plate face (the miss) -->
+        <g id="tipOut" opacity="0">
+          <rect x="630" y="334" width="27" height="16" rx="1" fill="url(#steel)" stroke="#3a3f43" stroke-width="1"/>
+          <rect x="630" y="336" width="27" height="3" fill="#f4f7f8" opacity=".45"/>
+        </g>
+
+        <!-- the strip of steel screwed across the edge of the door -->
+        <g id="strip">
+          <rect x="588" y="146" width="54" height="46" rx="2" fill="url(#steel)" stroke="#2f3337" stroke-width="1"/>
+          <rect x="588" y="146" width="54" height="8" rx="2" fill="#c6ccd0"/>
+          <circle cx="596" cy="154" r="2" fill="#6a7074"/>
+          <circle cx="634" cy="154" r="2" fill="#6a7074"/>
+          <circle cx="596" cy="184" r="2" fill="#6a7074"/>
+          <circle cx="634" cy="184" r="2" fill="#6a7074"/>
+        </g>
+      </svg>
+    </div>
+    <div id="hint"></div>
+    <div id="now"></div>
+    <div id="panel"></div>
+    <div id="past"></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const D = 26; // how far the leaf has dropped on its hinges, in px
+
+  let S = null;
+  const els = {};
+  let lastLine = '';
+
+  const post = (msg) => {
+    try{ if(window.parent && window.parent!==window)
+      window.parent.postMessage({type:'playable:'+msg, height:document.documentElement.scrollHeight},'*');
+    }catch(e){}
+  };
+
+  // the newest beat stays next to the controls. everything older steps back below them.
+  const beat = (t) => {
+    if(t === lastLine) return;
+    lastLine = t;
+    const p = document.createElement('p');
+    p.textContent = t;
+    p.className = 'new';
+    const cur = els.now.firstChild;
+    clear(els.now);
+    els.now.appendChild(p);
+    if(cur){ cur.className = 'old'; els.past.insertBefore(cur, els.past.firstChild); }
+    post('resize');
+  };
+
+  const draw = () => {
+    els.leaf.setAttribute('transform','translate(0 '+(D*(S.lifted?0:1))+')');
+    els.shade.setAttribute('opacity', S.lifted ? '.45' : '1');
+    els.tipOut.setAttribute('opacity', (S.tried && !S.caught) ? '1' : '0');
+    els.holeFill.setAttribute('opacity', S.caught ? '1' : '0');
+  };
+
+  const clear = (node) => { node.innerHTML=''; };
+
+  const button = (label, fn) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.addEventListener('click', fn);
+    els.panel.appendChild(b);
+    return b;
+  };
+
+  const endView = () => {
+    clear(els.panel);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = terminalHTML(S);
+    els.panel.appendChild(wrap);
+    button('Start again', () => { init(); });
+  };
+
+  const render = () => {
+    clear(els.panel);
+    els.hint.textContent = '';
+    if(S.ended){ endView(); return; }
+
+    if(!S.tried){
+      button('Try the bolt', tryBolt);
+      button('Leave it', leave);
+      return;
+    }
+    if(S.caught){
+      els.hint.textContent = 'it holds while your finger stays on it';
+      button('Keep your finger there', holdOn);
+      button('Lift your finger', letGo);
+      return;
+    }
+    if(S.lifted){
+      els.hint.textContent = 'now drag on toward the slot';
+      button('Let it down', letDownNow);
+      button('Leave it', leave);
+      return;
+    }
+    if(S.letDown){
+      button('Shut it behind you', shutIt);
+      button('Leave it open', leaveOpen);
+      return;
+    }
+    els.hint.textContent = 'take the door by its edge and drag it up';
+    button('Leave it', leave);
+  };
+
+  // ---- actions ----
+  const tryBolt = () => {
+    if(S.ended || S.tried) return;
+    S.tried = true;
+    beat('The bolt comes out and stops flat against the frame, under the slot. You can feel where it wants to go and where it is.');
+    draw(); render();
+  };
+
+  const liftDown = () => {
+    if(S.ended || !S.tried || S.lifted || S.caught) return;
+    S.lifted = true; S.everLifted = true;
+    beat('The door comes up. The gap under the top edge closes and the bolt comes level with the slot.');
+    draw(); render();
+  };
+  const liftUp = () => {
+    if(S.ended || !S.lifted || S.caught) return;
+    S.lifted = false;
+    beat('It goes back down onto the step, the way it wants to.');
+    draw(); render();
+  };
+  const letDownNow = () => {
+    if(S.ended || S.caught) return;
+    S.lifted = false; S.letDown = true;
+    beat('It goes back down onto the step, the way it wants to.');
+    draw(); render();
+  };
+
+  const throwBolt = () => {
+    if(S.ended || !S.tried || !S.lifted || S.caught) return;
+    S.caught = true; S.everCaught = true;
+    beat('The bolt goes in. It sits.');
+    beat('It will hold while there is a finger on it. That is the whole of it.');
+    draw(); render();
+  };
+
+  const letGo = () => {
+    if(S.ended || !S.caught) return;
+    S.caught = false; S.lifted = false; S.letDown = true;
+    beat('Your finger comes off. The door comes down, the slot levers the bolt back out, and the door swings a little on the yard. Unlatched.');
+    draw(); render();
+  };
+
+  const holdOn = () => {
+    if(S.ended || !S.caught) return;
+    beat('You keep your finger where it is. Your arm will not hold it all night.');
+    finish('held');
+  };
+
+  const leave = () => { if(!S.ended) finish('left'); };
+  const shutIt = () => { if(!S.ended) finish('shut'); };
+  const leaveOpen = () => { if(!S.ended) finish('open'); };
+
+  const finish = (choice) => {
+    S.choice = choice; S.ended = choice;
+    render();
+    post('complete');
+  };
+
+  // ---- the terminal, resolved from the whole run ----
+  const terminalHTML = (st) => {
+    const lines = ['<b>You stop.</b>'];
+    const slot = 'the slot';
+
+    if(st.choice === 'held'){
+      lines.push('The door is up. Your finger on it is the only thing keeping the bolt in '+slot+'.');
+      lines.push('It was in the hole. It would come back out the moment you took your finger off.');
+      lines.push('You stand with your hand on the door and do not take it away.');
+    } else {
+      lines.push('The door is down where it was, hanging low on its hinges.');
+      if(!st.tried){
+        lines.push('You never touched the bolt. It sits in the edge of the door where it always sits.');
+      } else if(!st.everLifted){
+        lines.push('You know now the bolt stops low of '+slot+'.');
+      } else if(!st.everCaught){
+        lines.push('You had the door up and let it down again without the bolt ever finding the hole.');
+      } else {
+        lines.push('You had it in '+slot+', and it came back out the moment you took your finger off.');
+      }
+      if(st.choice==='left') lines.push('You leave the door as you found it.');
+      else if(st.choice==='shut') lines.push('You swing it shut behind you. It closes. It does not lock: the bolt rides over the plate and stops on the face of it.');
+      else lines.push('You leave it open on the yard.');
+    }
+
+    lines.push('The hinge is still what it was. The band under the strip is still bright. Nothing here has been repaired.');
+    return '<div class="end">' + lines.map((t)=>{ return '<p>'+t+'</p>'; }).join('') + '</div>';
+  };
+
+  // ---- one gesture: touch the door, drag up, drag on to the slot ----
+  let drag = null;
+
+  const onDown = (e) => {
+    if(!S || S.ended || !S.tried || S.caught) return;
+    drag = { id: (e && typeof e.pointerId === 'number') ? e.pointerId : 0, x: e.clientX||0, y: e.clientY||0 };
+    if(els.stage.setPointerCapture && typeof e.pointerId === 'number'){
+      try{ els.stage.setPointerCapture(e.pointerId); }catch(err){}
+    }
+  };
+
+  const onMove = (e) => {
+    if(!S || !drag || S.ended) return;
+    if(e.pointerId !== drag.id && drag.id !== 0) return;
+    const dx = (e.clientX||0) - drag.x;
+    const dy = (e.clientY||0) - drag.y;
+    if(!S.lifted && !S.caught && dy <= -34){ liftDown(); }
+    if(S.lifted && !S.caught && dx >= 30){ throwBolt(); }
+  };
+
+  const onUp = () => {
+    drag = null;
+    if(!S || S.ended) return;
+    if(S.caught){ letGo(); return; }
+    if(S.lifted){ liftUp(); }
+  };
+
+  // ---- boot ----
+  const init = () => {
+    S = { tried:false, lifted:false, everLifted:false, caught:false, everCaught:false, letDown:false, ended:null, choice:null };
+    els.now   = document.getElementById('now');
+    els.past  = document.getElementById('past');
+    els.panel = document.getElementById('panel');
+    els.hint  = document.getElementById('hint');
+    els.stage = document.getElementById('stage');
+    els.leaf  = document.getElementById('leaf');
+    els.shade = document.getElementById('leafShade');
+    els.tipOut = document.getElementById('tipOut');
+    els.holeFill = document.getElementById('holeFill');
+    clear(els.now); clear(els.past); clear(els.panel);
+    lastLine = ''; drag = null;
+    beat('A back door on the yard side. It hangs low on its hinges: there is a gap under the top edge you could put two fingers in, and nothing at all under the bottom edge, the door sitting flat on the step.');
+    beat('Someone has screwed a strip of steel to the frame, across the edge of the door. Under the strip the paint is worn through to the metal, a band as tall as your thumb.');
+    beat('The bolt sits in the edge of the door at hip height. The slot it should go into is opposite, in the frame, and the two are out of line: the bolt rides low of the slot by the height of that gap.');
+    draw(); render();
+    window.__rig = S;
+    window.__rail = { init:init, tryBolt:tryBolt, liftDown:liftDown, liftUp:liftUp, throwBolt:throwBolt, letGo:letGo, onDown:onDown, onMove:onMove, onUp:onUp };
+    post('ready');
+  };
+
+  els.stage = document.getElementById('stage');
+  els.stage.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  window.addEventListener('resize', () => { post('resize'); });
+
+  init();
+})();
+</script>
+</body>
+</html>

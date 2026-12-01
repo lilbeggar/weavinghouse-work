@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The back window</title>
+<style>
+  :root{
+    --paper:#e7e2d3; --lit:#d3c9ad; --soft:#8f8a7b; --line:#3a3a33;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(130% 80% at 50% -10%, #23261f 0%, #191b16 46%, #0f110e 100%);
+    color:var(--paper);
+    font-family:Georgia,"Iowan Old Style",serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:600px;margin:0 auto;padding:max(46px,env(safe-area-inset-top,0px)) 0 max(52px,env(safe-area-inset-bottom,0px))}
+  .plate{
+    margin:0 18px 20px;padding:13px 15px 12px;
+    border:1px solid var(--line);border-radius:2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(0,0,0,.14));
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);
+    display:flex;justify-content:space-between;gap:12px;
+  }
+  .plate i{font-style:normal;color:#6b6759}
+  main{padding:0 22px}
+  p{font-size:17.5px;line-height:1.68;margin:0 0 16px;color:#eae4d4}
+  p.object{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    line-height:1.9;letter-spacing:.03em;color:var(--lit);
+    border-left:1px solid #4a4637;padding-left:13px;margin:0 0 15px;
+  }
+  .choices{display:flex;flex-direction:column;gap:9px;margin:12px 0 30px}
+  button.choice{
+    appearance:none;text-align:left;cursor:pointer;
+    background:rgba(255,255,255,.018);border:1px solid var(--line);border-radius:2px;
+    color:#eee9da;font:inherit;font-size:16px;line-height:1.45;
+    padding:13px 15px;transition:background .14s,border-color .14s,transform .06s;
+  }
+  button.choice:hover{background:rgba(255,255,255,.05);border-color:#59564a}
+  button.choice:active{transform:translateY(1px);background:rgba(255,255,255,.075)}
+  .fade{animation:f .5s ease both}
+  @keyframes f{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .endnote{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+    letter-spacing:.13em;text-transform:uppercase;color:#7a7566;margin-top:8px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="plate"><span>Upstairs, back room</span><i id="tag">one window</i></div>
+  <main id="main"></main>
+</div>
+<script>
+/* iLands playable bridge */
+(()=>{
+  const send=(t,p)=>{ try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:t,payload:p||{},timestamp:Date.now()},'*'); }catch(e){} };
+  window.__ilandsSend=send;
+  window.__ilandsReportHeight=()=>{ send('playable:resize',{height:Math.ceil(document.documentElement.scrollHeight||0),width:Math.ceil(document.documentElement.scrollWidth||0)}); };
+  send('playable:ready',{entry:'the-back-window',version:'1.0.0'});
+  window.addEventListener('load',()=>{ send('playable:ready',{entry:'the-back-window',version:'1.0.0'}); window.__ilandsReportHeight(); });
+  if(window.ResizeObserver){ try{ new ResizeObserver(()=>window.__ilandsReportHeight()).observe(document.body); }catch(e){} }
+  window.addEventListener('resize',()=>window.__ilandsReportHeight());
+})();
+
+/* no timer, no counter, no wash, no drum. depth only goes up when a person asks for it. */
+const START = { depth:0, jar:false, wasp:false, sill:false, wall:false, desk:false, rad:false, atWindow:false, drawn:false };
+
+const openLines = ()=>[
+  "The back room upstairs has one window, and it is not big. The sill comes to about the height of your hip, so to see out you have to stand at it, or kneel, or sit on the floor with your chin near the frame.",
+  "Nobody needs you to do anything in here. That is the whole of the arrangement. The work you brought up with you is on the desk and the desk is behind you now.",
+  "It is the last of the light. Not going, exactly. Just low enough that the street has already gone quiet about itself."
+];
+
+const depthText = (d)=>{
+  if(d===1) return [
+    {object:"your yard: four flags. a bucket upside down on one of them. the line up, empty."},
+    "Over the top of the window frame and down, there is your own yard, and it is exactly as small as you thought and smaller than that when you look at it from up here. Four flags, one of them cracked corner to corner. The bucket is upside down on the third flag to keep the rain out of it and has been upside down there long enough to have left a green ring.",
+    "The line is still up across the yard with nothing on it, and the wheel on the end of it turns a little when the air moves, and stops."
+  ];
+  if(d===2) return [
+    {object:"next yard: a trampoline frame with no mat. a shed. a door propped with a brick."},
+    "Past your own wall there is the next yard, which you have not stood in and could describe. A trampoline frame with the mat gone, so it is only the circle of springs and the legs, and a patch of grass under it gone flat and pale.",
+    "The shed door has dropped on its hinges. Somebody has put a brick in front of it to hold it shut, and the brick has been there long enough that the grass has grown up round it, and nobody has needed the shed so badly that they took the brick away."
+  ];
+  if(d===3) return [
+    {object:"the next street's backs. a stairwell light left on. a frosted window with a shape behind it."},
+    "Past the shed, the roofs bend away and the next street's backs come up, and they are all the same house built slightly wrong, one after another, with pipes and satellite dishes and a stairwell window in each one.",
+    "One stairwell light is on. Nobody is on the stairs. It is not a light somebody turned on to go up and forgot to turn off at the top; it is just on, and stays on, and will be on after you have gone to bed.",
+    "Two houses along there is a bathroom window with frosted glass, and there is a shape behind it, and the shape does not move. It could be the cistern. It does not move like the cistern. You look at it long enough and it is still there and you still cannot tell, and that is the whole of it."
+  ];
+  if(d===4) return [
+    {object:"roofs. chimneys. aerials all pointing the same way. the hill past the last roofline."},
+    "Past the next street, the roofs go on for a bit, close and dark, and the chimneys are a row of pots with nothing coming out of them, and every aerial on every house is pointed the same way, at the same transmitter, because that is how aerials are.",
+    "Then the roofs stop. There is a hill, low and long, and it does not have anything on it, and it goes up and stays up and the last of the light is behind it, so the hill is the dark thing and the sky above it is the lighter thing.",
+    "You can see the shape of the hill better than you can see the hill."
+  ];
+  return [
+    {object:"nothing to fix on. the eye gives up."},
+    "Beyond the hill there is only sky, and the sky has nothing in it that a person could hold. No light moving, no edge, no shape coming up over the top.",
+    "You keep looking, and after a while the looking stops being at anything. The distance stops being distance. It is only the effort of your eyes, held open on nothing, and the room behind you gets colder by a degree you would not have noticed if you had been doing something."
+  ];
+};
+
+const sillText = (s)=>{
+  const out=[];
+  if(s.jar) out.push({object:"sill, left: a jam jar with a brush stiff in it."});
+  if(s.jar) out.push("The jar has an inch of something gone hard in the bottom of it, and the brush is standing in it, and the bristles are set in the shape of the last stroke, as if the brush had been put down mid-way through something and the something had dried it there. The label on the jar says marmalade and it has been scraped off in one corner.");
+  if(s.wasp) out.push({object:"sill, right: a wasp, dead since summer, folded neat."});
+  if(s.wasp) out.push("It is in the corner where the glass meets the frame, on its back with its legs tucked under it, and it is so tidy that it looks like a thing that was put away rather than a thing that stopped. Nothing has come for it. It will still be there at Christmas.");
+  if(s.sill) out.push({object:"the sill board: painted over so often the grain is gone."});
+  if(s.sill) out.push("The board has been painted so many times that there is no grain left to find in it. The last coat has gone chalky and there is a print in it, the flat of something set down while the paint was wet, and the print has been painted over and is still there under the paint, the way a bruise goes under a new coat.");
+  return out;
+};
+
+const roomText = (s)=>{
+  const out=[];
+  if(!s.wall && !s.desk && !s.rad){
+    out.push({object:"the room: a desk, a wall, a radiator, the window at your back."});
+    out.push("You stand in it and it is a room you could leave and come back to and it would not have noticed either way. There is nothing in it that is waiting for you. That is the reason you came up here, and it is also the thing that makes standing here feel like a rehearsal for something.");
+  }
+  if(s.wall) out.push({object:"the wall: a print of a harbour nobody in this house has been to."});
+  if(s.wall) out.push("It is a print of a harbour with three boats in it and a wall the colour of the inside of a shell, and it has been in this room since before anybody currently in the house came to it, and it is on the wall because a nail was already there.");
+  if(s.desk) out.push({object:"the desk: the work, left open at the place you stopped."});
+  if(s.desk) out.push("The work is open where you put it down and the chair is pushed back the way you got out of it. It will be exactly like that when you come back to it, and you will read the last line to find your place, and it will not be the line you think it is.");
+  if(s.rad) out.push({object:"the radiator: warm at the top, cold at the bottom."});
+  if(s.rad) out.push("Put your hand on it and the top is warm and the bottom is cold, and the cold is the part near the floor and near your feet, which is the part that matters. It has been like that all winter. Nobody has bled it.");
+  return out;
+};
+
+const atWindowLine = (s)=>{
+  if(s.depth===0) return {object:"the glass: the street's own light in it, and the room behind you."};
+  return null;
+};
+
+const hubBody = (s)=>{
+  const out=[];
+  const fresh = (!s.jar && !s.wasp && !s.sill && !s.wall && !s.desk && !s.rad && s.depth===0 && !s.drawn);
+  if(fresh && s.atWindow){
+    openLines().forEach(l=>out.push(l));
+    out.push({object:"the glass: nothing yet. the street is under it and the room is behind you."});
+  } else if(fresh && !s.atWindow){
+    openLines().forEach(l=>out.push(l));
+    out.push({object:"the room: a desk, a wall, a radiator, and the window not being looked out of."});
+  } else if(s.atWindow){
+    for(let d=1; d<=s.depth; d++){ depthText(d).forEach(l=>out.push(l)); }
+    if(s.depth===0) out.push({object:"the glass: the street's own light in it, and the room behind you."});
+    sillText(s).forEach(l=>out.push(l));
+  } else {
+    roomText(s).forEach(l=>out.push(l));
+  }
+  return out;
+};
+
+const depthLabel = (d)=>{
+  if(d===0) return "Look out of it.";
+  if(d===1) return "Look past your own yard.";
+  if(d===2) return "Look past the shed.";
+  if(d===3) return "Look past the next street's backs.";
+  if(d===4) return "Look past the roofs.";
+  return null;
+};
+
+const depthSay = (d)=>{
+  if(d===0) return "You go to the window. The glass is colder than the room and the street is under it, and that is all you can say about it, so you look properly.";
+  if(d===1) return "You look over your own wall. It is the first time in a while that you have looked at your own yard from above.";
+  if(d===2) return "You look further. Your eye takes the line of the wall and keeps going.";
+  if(d===3) return "You look past the shed and the roofs bend away and the next street comes up.";
+  if(d===4) return "You look past the last of the roofs.";
+  return "";
+};
+
+const hubChoices = (s)=>{
+  const c=[];
+  if(s.atWindow){
+    const dl = depthLabel(s.depth);
+    if(dl) c.push({label:dl, eff:{depth:1}, to:null, say:depthSay(s.depth)});
+    if(!s.jar) c.push({label:"The jar on the sill.", eff:{jar:true}, to:null, say:"You pick the jar up and it is heavier than it should be, and you put it down again without looking away from the glass."});
+    if(!s.wasp) c.push({label:"The wasp in the corner of the glass.", eff:{wasp:true}, to:null, say:"You look at the wasp. It has been in this window longer than you have been in this room."});
+    if(!s.sill) c.push({label:"The sill itself.", eff:{sill:true}, to:null, say:"You put your hand flat on the sill, on the print in the paint, and it fits, or nearly."});
+    c.push({label:"Step back from the window.", eff:{atWindow:false}, to:null, say:"You step back. The window goes back to being a rectangle with the outside in it, and the room comes up round you."});
+  } else {
+    if(!s.drawn) c.push({label:"Go to the window.", eff:{atWindow:true, drawn:true}, to:null, say:"You go to the window and put your hands on the sill and look out, the way you would if you had come up here on purpose."});
+    else c.push({label:"Go back to the window.", eff:{atWindow:true}, to:null, say:"You go back to the window. It is the same window and the same outside, and you look again, and it does not know you have been away."});
+    if(!s.wall) c.push({label:"The print on the wall.", eff:{wall:true}, to:null, say:"You look at the print. You have looked at it before, and you could not name the boats."});
+    if(!s.desk) c.push({label:"The desk, and the work on it.", eff:{desk:true}, to:null, say:"You look at the desk. The last line is there and you do not read it."});
+    if(!s.rad) c.push({label:"The radiator.", eff:{rad:true}, to:null, say:"You put your hand on the radiator. Top warm. Bottom cold. Every time."});
+    c.push({label:"Go down and out.", to:'e_out'});
+  }
+  return c;
+};
+
+const N={};
+
+N.e_out={
+  body:(s)=>{
+    const out=[];
+    out.push({object:"the stairs. the front door. the street."});
+    if(s.depth>=4){
+      out.push("You go down and out, and the street is smaller than the view of it, and the hill is not visible from here at all, and that is the whole of the difference and there is nothing to be done about it.");
+      out.push("You can still see the shape of the frosted window if you think about it. You do not know whether the shape behind it is still there. You will not go and ask.");
+    } else if(s.depth>=1){
+      out.push("You go down and out. From the street the yard is just a yard and the shed is a shed with a brick in front of the door, and the roofs are roofs. You looked at them from above and now you are under them.");
+      out.push("Nothing came of it. It was not for anything.");
+    } else {
+      out.push("You go down and out without going to the window at all. The street is the street. There is nothing you missed because there was nothing to miss, which is what you tell yourself, and which is also true.");
+    }
+    out.push("The back room is still up there with one window in it, and the last of the light is still on the hill, or it isn't, and you can go back up and check.");
+    return out;
+  },
+  end:true,
+  endnote:"nothing was finished",
+  choices:()=>[
+    {label:"Go back up.", to:'HUB', keep:true},
+    {label:"Let it be.", to:'e_gone'}
+  ]
+};
+
+N.e_gone={
+  body:(s)=>{
+    const out=[];
+    out.push({object:"night, the pavement, the house behind you."});
+    if(s.depth>=3) out.push("You do not go back up. The frosted window is one of a hundred and you have decided not to know what is behind it, and that decision will hold until you think of it again, which will be at a bad hour.");
+    else out.push("You do not go back up. The window stays clean of you.");
+    out.push("Nothing happened in that room. That is not the same as nothing being there.");
+    return out;
+  },
+  end:true,
+  endnote:"the window is still there",
+  choices:()=>[
+    {label:"Go back up anyway.", to:'HUB', keep:true},
+    {label:"Start again.", to:'n_again'}
+  ]
+};
+
+N.n_again={ body:()=>[{object:"a back room. one window."}], end:false, choices:()=>[{label:"Stand in it again.", to:'HUB', reset:true}] };
+
+/* ---------- render ---------- */
+let state=Object.assign({},START);
+const main=document.getElementById('main');
+const tag=document.getElementById('tag');
+
+const renderSeg=(seg)=>{
+  const p=document.createElement('p');
+  if(typeof seg==='string'){ p.textContent=seg; }
+  else { p.className='object'; p.textContent=seg.object; }
+  p.className+=' fade';
+  main.appendChild(p);
+};
+const renderButtons=(ch)=>{
+  const box=document.createElement('div'); box.className='choices';
+  ch.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='choice'; b.textContent=c.label;
+    b.onclick=()=>{
+      if(c.reset) state=Object.assign({},START);
+      Object.keys(c.eff||{}).forEach(k=>{
+        const v=c.eff[k];
+        if(v===true) state[k]=true;
+        else if(v===false) state[k]=false;
+        else state[k]=((state[k]===true?1:state[k])||0)+v;
+      });
+      if(state.depth>5) state.depth=5;
+      const to=c.to || 'HUB';
+      if(c.keep){ /* state kept */ }
+      draw(to);
+    };
+    box.appendChild(b);
+  });
+  main.appendChild(box);
+};
+
+const draw=(id)=>{
+  main.innerHTML='';
+  let node;
+  let body;
+  if(id==='HUB'){
+    body=hubBody(state);
+    node={choices:hubChoices(state)};
+  } else {
+    node=N[id];
+    body=typeof node.body==='function'?node.body(state):node.body;
+  }
+  body.forEach(renderSeg);
+  if(node.endnote){ const e=document.createElement('p'); e.className='endnote'; e.textContent=node.endnote; main.appendChild(e); }
+  const ch=typeof node.choices==='function'?node.choices(state):node.choices;
+  renderButtons(ch);
+  tag.textContent = state.atWindow ? (state.depth>0 ? 'one window, looked through' : 'one window') : 'one window, not looked through';
+  window.__ilandsReportHeight && window.__ilandsReportHeight();
+  window.scrollTo(0,0);
+};
+
+draw('HUB');
+</script>
+</body>
+</html>

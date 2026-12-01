@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The door that won't lock</title>
+<style>
+  :root{
+    --dark:#141817; --dark2:#1b211f; --paper:#e6e1d4; --ink:#11150f;
+    --lit:#d9cfa9; --soft:#9a9484; --line:#3a423f; --warm:#c88a5a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(120% 80% at 50% -10%, #24302c 0%, var(--dark) 55%, #0d1110 100%);
+    color:var(--paper);
+    font-family:Georgia,"Iowan Old Style",serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100%;
+  }
+  #app{max-width:620px;margin:0 auto;padding:max(38px,env(safe-area-inset-top,0px)) 0 max(44px,env(safe-area-inset-bottom,0px))}
+  .plate{
+    margin:0 18px 18px;padding:14px 16px 13px;
+    border:1px solid var(--line);border-radius:2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.12));
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);
+    display:flex;justify-content:space-between;gap:10px;
+  }
+  .plate i{font-style:normal;color:#6c7570}
+  main{padding:0 22px}
+  p{font-size:17.5px;line-height:1.66;margin:0 0 16px;color:#e9e4d7}
+  p.object{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+    line-height:1.85;letter-spacing:.02em;color:var(--lit);
+    border-left:1px solid #4a4232;padding-left:13px;margin:0 0 16px;
+  }
+  p.beat{color:#b9b09a;font-style:italic}
+  p.feel{color:#cfc4a8;font-style:italic;border-left:2px solid #4a4232;padding-left:13px;margin:6px 0 18px}
+  .choices{display:flex;flex-direction:column;gap:9px;margin:8px 0 26px}
+  button.choice{
+    appearance:none;text-align:left;cursor:pointer;
+    background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:2px;
+    color:#efe9da;font:inherit;font-size:16.5px;line-height:1.42;
+    padding:14px 15px;transition:background .14s,border-color .14s,transform .06s;
+  }
+  button.choice:hover{background:rgba(255,255,255,.055);border-color:#5a625d}
+  button.choice:active{transform:translateY(1px);background:rgba(255,255,255,.08)}
+  .fade{animation:f .5s ease both}
+  @keyframes f{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  .ripple{animation:r 1.1s ease both}
+  @keyframes r{0%{opacity:1}30%{opacity:.35}100%{opacity:1}}
+  .endnote{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+    letter-spacing:.14em;text-transform:uppercase;color:#7d847d;margin-top:4px;
+  }
+  .again button.choice{font-size:15px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="plate"><span>St Anne's Terrace &middot; first floor</span><i id="doorstate">the door</i></div>
+  <main id="main"></main>
+</div>
+<script>
+/* iLands playable bridge */
+(()=>{
+  const send=(t,p)=>{ try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:t,payload:p||{},timestamp:Date.now()},'*'); }catch(e){} };
+  window.__ilandsSend=send;
+  window.__ilandsReportHeight=()=>{ send('playable:resize',{height:Math.ceil(document.documentElement.scrollHeight||0),width:Math.ceil(document.documentElement.scrollWidth||0)}); };
+  send('playable:ready',{entry:'the-door-that-wont-lock',version:'1.0.3'});
+  window.addEventListener('load',()=>{ send('playable:ready',{entry:'the-door-that-wont-lock',version:'1.0.3'}); window.__ilandsReportHeight(); });
+  if(window.ResizeObserver){ try{ new ResizeObserver(()=>window.__ilandsReportHeight()).observe(document.body); }catch(e){} }
+  window.addEventListener('resize',()=>window.__ilandsReportHeight());
+})();
+
+const START = { lift:false, hold:false, ring:0, turns:0, forced:0, read:false, looked:false, machine:false, heard:false, answered:false, tape:false, n_turns:false, n_lift:false, n_hold:false, n_read:false, n_looked:false, n_forced:false };
+let state = Object.assign({}, START);
+
+/* ---------- the hub ---------- */
+
+const hubBody = (s)=>{
+  const out = [];
+  const first = (!s.turns && !s.read && !s.looked && !s.forced && !s.machine);
+  if(first){
+    out.push("The key goes in. A quarter turn, then something solid, and your wrist keeps pushing against nothing at all.");
+    out.push("Yale lock, and a deadbolt above it, brass, with a firm's name engraved. The stairwell smells of stair carpet. Behind the door a phone is ringing.");
+    out.push("She gave you the key at the ambulance door. <em>Lock up,</em> she said, and got in beside her father, and the ambulance pulled away with the blue light off. That is the part you keep coming back to.");
+  } else {
+    out.push(s.lift && s.hold
+      ? "The key is still in the lock, and the door is up under your hands."
+      : "The key is still in the lock.");
+  }
+
+  if(s.machine){
+    if(!s.heard){
+      out.push("The ringing stops mid-ring. Then the answerphone picks up, and the voice through the door is a woman's, flat and quick and reading from a card.");
+      out.push("<em>" + "Mrs Havelock. It's St Anne's. Your father is out of theatre and he's asking for you. He's all right. Ring us back on this number." + "</em> Then a beep, and the tape hisses, and the hall behind the door is quiet.");
+      out.push("The message is on the tape now, in a plastic box on a table she can't reach from the ambulance.");
+    } else {
+      out.push("Behind the door the hall has gone quiet. The tape is still turning in there.");
+    }
+  }
+
+  if(s.n_looked){
+    out.push("You put your eye to the letterbox. Hall light on. Carpet, the colour of wet sand. A phone with a red light on it, winking. Her coat over the back of a chair, and one shoe under it, the left one.");
+  } else if(s.n_read){
+    out.push("Mat: a leaflet for a locksmith, Tuesday's free paper, and a hospital letter with her name on it and an appointment that was three weeks ago.");
+  }
+
+  if(s.n_turns && !(s.lift && s.hold)){
+    out.push("The bolt is hitting the strike plate. Look at the frame: a pale strip of paint along the top where the door has moved down, a dark one along the bottom where it has closed up. The door has dropped on its hinges.");
+    out.push("So the deadbolt is travelling into a hole that is now lower than it is. Lift the door while the key turns, and hold the latch back, and it would go. Both at once, and you have two hands.");
+  } else if(s.turns >= 1 && !(s.lift && s.hold)){
+    out.push("The bolt is still meeting the plate. The door is sitting on its drop.");
+  }
+  if(s.n_lift){
+    if(s.hold){
+      out.push("Foot under the door, palm holding the latch back. It gives under both hands now. The key has nothing in front of it but the last of the turn.");
+    } else {
+      out.push("Weight off the hinges, the key goes a little further before the latch pulls the door back against you. The latch wants holding in.");
+    }
+  }
+  if(s.n_hold && !s.lift){
+    out.push("The latch is back under your palm and the bolt still meets the plate, because the door is still sitting on its drop.");
+  }
+  if(s.n_forced){
+    out.push("The door has moved a quarter inch at the top and come back. Old wood, and the frame has more give in it than you'd like.");
+  }
+  return out;
+};
+
+const hubChoices = (s)=>{
+  const c = [];
+  if(s.lift && s.hold){
+    c.push({label:"Turn the key with the door held up.", eff:{}, to:'n_turning'});
+  } else {
+    c.push({label:"Turn the key.", eff:{turns:1, ring:1}, to:null, say: s.turns ? "Same stop. The key goes a quarter, then the frame gives a millimetre and takes it back." : "The key goes a quarter turn and stops dead. The door gives a half-inch and the latch clicks back out." + (s.machine ? "" : " The phone is still ringing.")});
+  }
+  if(!s.lift && s.turns >= 1){
+    c.push({label:"Get your foot under the bottom edge and lift the door.", eff:{lift:true, ring:1}, to:null, say:"You hook a toe under the door and lift. It comes up a quarter inch and something in the hinges lets out a small dry complaint. The key turns further. Not all the way."});
+  }
+  if(!s.hold && s.turns >= 1){
+    c.push({label:"Put your palm flat on the handle and hold the latch back.", eff:{hold:true, ring:1}, to:null, say:"The handle goes down and stays down under your hand. You can feel the latch sitting back in its case, waiting. The key is in your other hand. Nobody has a third."});
+  }
+  if(!s.read){
+    c.push({label:"Look at what's on the mat.", eff:{read:true, ring:1}, to:null, say:null});
+  }
+  if(!s.looked){
+    c.push({label:"Look through the letterbox.", eff:{looked:true, ring:1}, to:null, say:null});
+  }
+  c.push({label:"Put your shoulder into it.", eff:{forced:1, ring:1}, to: (st)=>{ return st.forced >= 2 ? 'e_bent' : null; }, say:"Shoulder to the flat of the door, feet braced on the lino, and the whole door jumps in the frame and comes back. Somewhere inside, a picture goes over on its nail."});
+  if(s.turns >= 1){
+    c.push({label:"Pull the door to, and go downstairs.", eff:{}, to:'e_ajar'});
+  }
+  return c;
+};
+
+/* ---------- nodes ---------- */
+
+const N = {};
+
+N.n_turning = {
+  body: (s)=> [
+    s.machine
+      ? {object:"foot under the door. shoulder in the edge. right palm holding the latch back. left hand on the key. the hall quiet. the tape turning somewhere behind it."}
+      : {object:"foot under the door. shoulder in the edge. right palm holding the latch back. left hand on the key. the stairwell gone quiet except for the phone."},
+    "You have to hold all of it at once and it isn't a position a body is built for. Your calf is shaking. The door comes up under your toe, and the latch stays back under your palm, and the key turns a quarter, and another, and then meets the last of it.",
+    {beat:"This is the part where people let go."}
+  ],
+  feel: "Three things, two hands, and the only reason you are still standing here is that she asked you to do one small thing on her way out.",
+  choices: [
+    {label:"Turn it the last quarter.", to:'n_locked'}
+  ]
+};
+
+N.n_locked = {
+  body: (s)=> s.machine ? [
+    {object:"three throws. then the sound of a door being a door."},
+    "The bolt goes home in the plate and the key comes out clean. You pull the door, and it doesn't move, and it doesn't move, and then it's just a shut door on a landing.",
+    "Behind it the hall is quiet. Under the quiet you can hear the small motor in the answerphone still turning, and then it stops, and then there is nothing at all in the building.",
+    "The key is in your hand, warm now, on a ring with a rabbit's foot and a key for a shed that isn't there any more."
+  ] : [
+    {object:"three throws. then the sound of a door being a door."},
+    "The bolt goes home in the plate and the key comes out clean. You pull the door, and it doesn't move, and it doesn't move, and then it's just a shut door on a landing.",
+    "The phone starts again immediately, behind your ear, loud enough that you can hear the trill change when it passes your head.",
+    "The key is in your hand, warm now, on a ring with a rabbit's foot and a key for a shed that isn't there any more."
+  ],
+  feel: "Locked. It's the smallest possible thing to have achieved and your heart is going like you ran up the stairs.",
+  choices: [
+    {label:"Go home. It's locked.", to:'e_locked_go'},
+    {label:"Unlock it and go in.", to:'n_inside'}
+  ]
+};
+
+/* ---------- inside: a room, not a paragraph ---------- */
+
+N.n_inside = {
+  body: (s)=>{
+    const out = [];
+    if(!s.machine && !s.answered){
+      out.push({object:"hall light. a coat over the back of a chair. the phone ringing on a table with a doily on it."});
+      out.push("The key came round easy now the latch is back in its case, and the door swung in on a hall that smells of washing powder and old cigarettes. You are standing in a house you have never been in, at half past one, and the phone on the table is going and going.");
+      if(s.ring >= 4){
+        out.push("It has rung enough times now that the woman across the landing has heard it through the wall and decided, for reasons of her own, not to be the sort of person who knocks.");
+      }
+      if(s.n_looked){
+        out.push("The coat is the one from the chair. The left shoe is under it. Seeing them from the inside doesn't make the flat any less hers and you any less standing in it.");
+      }
+    } else if(s.answered){
+      out.push({object:"the handset back on the cradle. her shopping list. your writing under it."});
+      out.push("The pad is lying face up on the doily. Bread. Washing powder. The little tins. A name with a heart after it. And under all of that, a number, and <em>St Anne's, ward 4</em>, in your handwriting, which is smaller and rounder than you thought it was.");
+    } else if(s.machine && !s.tape){
+      out.push({object:"the tape hissing. the red light blinking."});
+      out.push("The voice has finished. The tape runs on past the end of it, and the hall is quiet the way a room is quiet after somebody has spoken in it.");
+    } else {
+      out.push({object:"the tape wound back to the start. the motor waiting."});
+      out.push("The tape is sitting at the beginning again. Through the little grille you can hear the motor holding it there, like a held breath.");
+    }
+    return out;
+  },
+  choices: (s)=>{
+    const c = [];
+    if(!s.machine && !s.answered){
+      c.push({label:"Pick up the phone.", eff:{answered:true}, to:'n_answered'});
+      c.push({label:"Let it ring out.", eff:{ring:2}, to:null, say:"You stand still and let it ring. Two more, three. The sound is different in here, where you can see the table it is sitting on and the doily and the pad beside it."});
+    }
+    if(s.machine && !s.tape){
+      c.push({label:"Rewind the tape and play it again.", eff:{tape:true}, to:null, say:"You press the button. The tape rewinds with a sound like water going backwards, and then the voice again, the same wording, the same flat pause where she read the number off the card."});
+    }
+    c.push({label:"Step out and lock it behind you.", to:'e_inside_done'});
+    c.push({label:"Step out and pull the door to.", to:'e_inside_ajar'});
+    return c;
+  }
+};
+
+N.n_answered = {
+  body: [
+    {object:"the phone, warm at the edges. a woman reading off a card."},
+    "You pick it up and say the address, because you don't know what else to say. <em>St Anne's,</em> she says. You tell her who you are. You tell her she's on her way, she'll be there before midnight, that you're the one with the key.",
+    "She says good, and means it, and reads out a number and waits while you find the pencil on its string and write it on the pad. Bread. Washing powder. The little tins. A name with a heart after it. And then your own handwriting underneath.",
+    "She asks if you're family. You say you're the one with the key."
+  ],
+  feel: "You were asked to lock a door. You are on the phone to a ward at half past one being useful, and it doesn't feel like anything except the next thing that needed doing.",
+  choices: [
+    {label:"Put the handset back.", to:'n_inside'}
+  ]
+};
+
+N.e_inside_done = {
+  body: (s)=>{
+    const out = [{object:"three throws the second time. then the sound of a door being a door."}];
+    out.push("You step out and pull it to, and turn the key, and the bolt goes home in the plate. You try the handle, because that's what people do, and it holds.");
+    if(s.answered){
+      out.push("In there the pad is face up on the doily with your writing under hers, and a number that a ward will answer until about six. She will see it before she has her coat off.");
+      out.push("The key goes back in the door for her, on the ring with the rabbit's foot, and you go down the stairs and the stairwell light clicks off behind you and the building is quiet.");
+    } else if(s.tape){
+      out.push("In there the tape is back at the start, and the number is on the pad in your handwriting under bread and washing powder and the little tins.");
+      out.push("The key goes back in the door for her, and you go down the stairs, and the only thing in the building making a sound is the stairwell light clicking on and off.");
+    } else {
+      out.push("In there the phone is on the table where it was, the pad is blank under her shopping list, and you have touched neither of them.");
+      out.push("The key goes back in the door for her, and you go down the stairs. Whatever was actually behind the door is still behind the door.");
+    }
+    return out;
+  },
+  feel: (s)=> (s.answered || s.tape)
+    ? "You were asked to lock a door. You locked it, you went in, and you did the small mercy that was sitting on the table. It took eleven minutes, and you will never mention it to her."
+    : "You did the thing you were asked to do, exactly, and you did it neatly. There is a version of tonight where you did more, and you were the only one standing in the room where the choice was.",
+  end: true,
+  endnote: "end of the run"
+};
+
+N.e_inside_ajar = {
+  body: (s)=>{
+    const out = [{object:"the door on the latch. the bolt still out of its plate."}];
+    out.push("You got in. And you pull the door to behind you, and it doesn't catch, and the latch rests against the plate for a second and then slides back out with a small polite click.");
+    out.push("You go down the stairs leaving it a thumb's width open on a lit hall, a table, a doily, a pad, and whatever is on it.");
+    if(s.answered){
+      out.push("The number is on that pad in your writing, and the door is open, and the hall has the stairwell in it by morning. That is the whole of it: you did the one good thing in the flat and left it lying in the draught.");
+    } else if(s.tape || s.machine){
+      out.push("The tape is there on its table and the door is open, and by morning there will be a leaflet on the mat and the flat will smell of the stairwell and nothing will have been taken, which is somehow worse.");
+    } else {
+      out.push("The phone is ringing behind you as you go down. You were in the room and you left it the way you found it, which is the only version of this where you spend nothing and help nobody.");
+    }
+    out.push("At four the wind comes up the hill and the door swings in, and the flat is open all night to a stairwell with a broken light.");
+    return out;
+  },
+  feel: "You had the key in your hand and a door between you and the weather, and you left it on the latch. Everything after this is somebody else's Saturday.",
+  end: true,
+  endnote: "end of the run"
+};
+
+N.e_locked_go = {
+  body: (s)=>{
+    const out = [];
+    out.push("You go down the stairs. The phone rings twice more behind you and stops on the second flight, and the quiet after it is enormous.");
+    if(s.machine){
+      out.push("You heard it through the door, all of it. Ward four. A number read slowly off a card. <em>He's asking for you.</em> You have the number in your head and no paper and nowhere to put it, and the stairs go down in front of you anyhow.");
+      out.push("On Sunday she's on the step in her coat with a bag of shopping, and she says thank you, love, and that it was the hospital, and that her father was asking for her. She says it the way you'd say the weather.");
+      out.push({beat:"She doesn't ask how long the door took. You don't tell her that you know."});
+    } else {
+      out.push("You never found out what it said. On Sunday she's on the step in her coat with a bag of shopping, and she says thank you, love, and that it was the hospital, and that her father was asking for her, and she says it the way you'd say the weather.");
+      out.push({beat:"She doesn't ask how long the door took."});
+    }
+    return out;
+  },
+  feel: "You did the thing you were asked to do, exactly, and there is a version of the night where you did more, and you'll be the only one who knows which one happened.",
+  end: true,
+  endnote: "end of the run"
+};
+
+N.e_bent = {
+  body: [
+    "The second time you put your shoulder into it the key is still in the lock, and the key takes the shock, and the key bends.",
+    "Not snaps. Bends. In the palm, the way a spoon bends when you aren't looking, and the bolt is now jammed half out of its case and the door stands open on a dark hall and a ringing phone.",
+    "You go in because there is nothing else to do. The phone stops. You sit in her chair with your shoes on the rug and your hands on your knees and you don't put the light on.",
+    "At four in the morning the ambulance comes back and she comes up the stairs and finds a stranger asleep in her hall with a bent key in his fist, and she is very calm about it, and that is the worst part."
+  ],
+  feel: "You were given one key and four minutes and you broke the key. The door is open all night and it will still be broken on Monday, and someone will have to be paid to come and fix it.",
+  end: true,
+  endnote: "end of the run"
+};
+
+N.e_ajar = {
+  body: [
+    "You pull the door to. It doesn't catch. You hear the latch slip back out of the plate with a small polite click, and the door sits a thumb's width open on a dark hall.",
+    "You go down the stairs because it's half one and the door is hers and not yours, and because you are tired, and because a door that won't lock is a problem for the morning."
+  ],
+  feel: "The key is in your pocket. You could go back up. You will think about going back up at four, and at six.",
+  choices: [
+    {label:"Go back up.", to:'n_ajar_again'},
+    {label:"Keep walking. It's half one.", to:'e_ajar_done'}
+  ]
+};
+
+N.n_ajar_again = {
+  body: (s)=>{
+    const out = [];
+    out.push({object:"back up the stairs. landing light still on. the door a thumb's width open."});
+    out.push("Nothing has changed except the noise, which has stopped. The landing is quiet. Behind the door the hall is quiet. If the phone went again while you were on the stairs, you didn't hear it.");
+    if(s.machine){
+      out.push("The tape has wound down. Whatever was going to be said tonight was said into a room with nobody standing in it, and it is in a plastic box on a table now, and it will still be there on Sunday.");
+    } else {
+      out.push("You stand and listen. Nothing rings. Somewhere downstairs a door goes, and then the building is as quiet as it was before you came up it.");
+    }
+    if(s.lift && s.hold){
+      out.push("You know what it wants now. Foot under the bottom edge, palm flat on the handle holding the latch, key last. Two hands, three things, and it goes.");
+    } else {
+      out.push("You put the key in and turn it. A quarter, then the dead stop, the same as the first time, because you never did find out what the door was asking for.");
+    }
+    return out;
+  },
+  feel: (s)=> (s.lift && s.hold)
+    ? "Three days ago you would have left it. Tonight you are standing on a landing at two in the morning with the answer in your hands, and the only thing left to decide is whether to use it."
+    : "You are standing on a landing at two in the morning with a door you can't shut, and nobody to be angry at, and the key still warm from the first time you tried it.",
+  choices: (s)=> (s.lift && s.hold)
+    ? [{label:"Take the door up and turn the last of the key.", to:'e_ajar_locked'}]
+    : [{label:"Sit down on the top step.", to:'e_ajar_wait'}]
+};
+
+N.e_ajar_locked = {
+  body: (s)=>{
+    const out = [];
+    out.push({object:"three throws. then the stairwell, and wind coming up under the door."});
+    out.push("The bolt goes home in the plate and the key comes out clean, and the door is a shut door on a landing.");
+    out.push("You put the key back in the door for her, in the frame where she'll find it, and go down.");
+    if(s.machine){
+      out.push("Whatever was said in there, you heard it through a thumb's width of door, and you have it now: the ward, the number read off a card, the part where the woman said he was asking for her. It is in your head and on no paper, and it is hers, and you are the one carrying it down the stairs.");
+      out.push("She'll hear the tape on Sunday and it will be three days old by then, and you will be a man who knew on the Friday night and said nothing, and there is no point in the next week where saying it gets easier.");
+    } else {
+      out.push("Whatever was said in there tonight is on a tape in a plastic box, and she'll hear it on Sunday when she's back, standing in her own hall with her coat still on, and it will be three days old by then. There'll be nobody in the room to ask whether she'd have wanted to hear it at half one.");
+    }
+    return out;
+  },
+  feel: "You did it twice and got it right the second time, and that is not the same as doing it right.",
+  end: true,
+  endnote: "end of the run"
+};
+
+N.e_ajar_wait = {
+  body: (s)=>{
+    const out = [];
+    out.push("You sit down on the top step with your back against the banister, because you can't leave it open and you can't shut it, and after a while the sitting stops being a decision.");
+    if(s.machine){
+      out.push("At half four the landing light ticks and goes out, and the hall behind the door stays quiet. The tape in there has already had its say.");
+    } else {
+      out.push("At half four the phone starts again, and you sit in the stairwell and listen to it ring out, and the answerphone takes it, and a woman's voice reads a message off a card, and you hear all of it through a thumb's width of open door.");
+    }
+    out.push("At six the first bus goes down the hill. At eight she comes up the stairs with a bag of shopping and finds you on the step, and says oh, love, and you have to explain a door you couldn't shut.");
+    return out;
+  },
+  feel: "You were asked to lock a door. You couldn't, and you stayed, and staying is not the same as locking it, and it is the only thing you had.",
+  end: true,
+  endnote: "end of the run"
+};
+
+N.e_ajar_done = {
+  body: [
+    "You keep walking. The hill goes down and the streetlights are the colour of old teeth and there is nobody out except a taxi with its light on.",
+    "At two the wind comes up the hill. The hall door swings in and the flat is open all night to a stairwell with a broken light. In the morning there's a leaflet on the mat she didn't ask for, and nothing taken, which is somehow worse. Nothing to report."
+  ],
+  feel: "You will not go back up. That is the decision. Everything after it is just the night getting on with itself.",
+  end: true,
+  endnote: "end of the run"
+};
+
+/* ---------- engine ---------- */
+
+const main = document.getElementById('main');
+const doorstate = document.getElementById('doorstate');
+let current = 'HUB';
+
+const mergeEff = (eff)=>{
+  Object.keys(eff || {}).forEach(k=>{
+    if(eff[k] === true){ state[k] = true; }
+    else if(typeof eff[k] === 'number'){ state[k] = (typeof state[k] === 'number' ? state[k] : 0) + eff[k]; }
+  });
+  if(!state.machine && state.ring >= 5){ state.machine = true; }
+};
+
+/* a beat prints once, when it happens, not every draw after */
+const SET_BEATS = (before)=>{
+  ['turns','lift','hold','read','looked','forced'].forEach(k=>{
+    if(state[k] !== before[k]) state['n_' + k] = true;
+  });
+};
+const CLEAR_BEATS = ()=>{
+  ['turns','lift','hold','read','looked','forced'].forEach(k=>{ state['n_' + k] = false; });
+};
+
+function draw(nodeId){
+  current = nodeId;
+  const node = nodeId === 'HUB'
+    ? { body: hubBody(state), choices: hubChoices(state), dynamic:true }
+    : N[nodeId];
+  if(!node) return;
+  const lines = typeof node.body === 'function' ? node.body(state) : node.body;
+  const feelText = typeof node.feel === 'function' ? node.feel(state) : node.feel;
+  const ch = typeof node.choices === 'function' ? node.choices(state) : node.choices;
+  main.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'fade';
+  lines.forEach(seg=>{
+    const p = document.createElement('p');
+    if(typeof seg === 'string'){
+      p.innerHTML = seg;
+    } else {
+      p.className = 'object';
+      p.textContent = seg.object;
+    }
+    wrap.appendChild(p);
+  });
+  if(node.say){
+    const p = document.createElement('p'); p.className='beat'; p.textContent = node.say; wrap.appendChild(p);
+  }
+  if(feelText){
+    const f = document.createElement('p'); f.className='feel'; f.textContent = feelText; wrap.appendChild(f);
+  }
+  if(ch && ch.length){
+    const box = document.createElement('div'); box.className='choices';
+    ch.forEach(c=>{
+      const b = document.createElement('button');
+      b.className = 'choice';
+      b.textContent = c.label;
+      b.onclick = ()=>{ pick(c); };
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+  }
+  if(node.end){
+    if(window.__ilandsSend) window.__ilandsSend('playable:complete',{node:nodeId});
+    const box = document.createElement('div'); box.className='choices again';
+    const b = document.createElement('button');
+    b.className='choice'; b.textContent='Stand on the landing again.';
+    b.onclick = ()=>{ reset(); };
+    box.appendChild(b); wrap.appendChild(box);
+    if(node.endnote){ const n = document.createElement('p'); n.className='endnote'; n.textContent = node.endnote; wrap.appendChild(n); }
+  }
+  main.appendChild(wrap);
+  if(nodeId === 'HUB'){ if(state.machine) state.heard = true; CLEAR_BEATS(); }
+  doorstate.textContent = node.end ? 'the door' : (state.lift && state.hold ? 'held up' : 'the door');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(window.__ilandsReportHeight) setTimeout(window.__ilandsReportHeight,60);
+}
+
+function pick(c){
+  const say = typeof c.say === 'function' ? c.say() : c.say;
+  const before = Object.assign({}, state);
+  mergeEff(c.eff);
+  SET_BEATS(before);
+  let to = c.to;
+  if(typeof to === 'function') to = to(state);
+  if(!to){
+    draw(current);
+    if(say){
+      const p = document.createElement('p');
+      p.className = 'beat ripple'; p.textContent = say;
+      const box = main.querySelector('.choices');
+      if(box) main.insertBefore(p, box);
+      if(window.__ilandsReportHeight) setTimeout(window.__ilandsReportHeight,60);
+    }
+    return;
+  }
+  draw(to);
+}
+
+function reset(){
+  state = Object.assign({}, START);
+  draw('HUB');
+}
+
+draw('HUB');
+</script>
+</body>
+</html>

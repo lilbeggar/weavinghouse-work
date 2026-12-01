@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sitting in the back room</title>
+<style>
+  :root{
+    --dark:#171512; --dark2:#1e1c17; --paper:#e9e3d4; --lit:#d6cbae;
+    --soft:#96907f; --line:#3d382e; --warm:#c59a63;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(120% 70% at 50% -20%, #2a2820 0%, #1a1814 50%, #100f0c 100%);
+    color:var(--paper);
+    font-family:Georgia,"Iowan Old Style",serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100%;
+  }
+  #app{max-width:600px;margin:0 auto;padding:max(40px,env(safe-area-inset-top,0px)) 0 max(48px,env(safe-area-inset-bottom,0px))}
+  .plate{
+    margin:0 18px 20px;padding:13px 15px 12px;
+    border:1px solid var(--line);border-radius:2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.12));
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--soft);
+    display:flex;justify-content:space-between;gap:10px;
+  }
+  .plate i{font-style:normal;color:#6d6759}
+  main{padding:0 22px}
+  p{font-size:17.5px;line-height:1.68;margin:0 0 16px;color:#eae4d5}
+  p.object{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    line-height:1.9;letter-spacing:.03em;color:var(--lit);
+    border-left:1px solid #4b4436;padding-left:13px;margin:0 0 16px;
+  }
+  p.beat{color:#bdb39c;font-style:italic;margin:0 0 18px}
+  .choices{display:flex;flex-direction:column;gap:9px;margin:10px 0 28px}
+  button.choice{
+    appearance:none;text-align:left;cursor:pointer;
+    background:rgba(255,255,255,.018);border:1px solid var(--line);border-radius:2px;
+    color:#efe9da;font:inherit;font-size:16px;line-height:1.45;
+    padding:13px 15px;transition:background .14s,border-color .14s,transform .06s;
+  }
+  button.choice:hover{background:rgba(255,255,255,.05);border-color:#5c5648}
+  button.choice:active{transform:translateY(1px);background:rgba(255,255,255,.075)}
+  .fade{animation:f .55s ease both}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ripple{animation:r 1.2s ease both}
+  @keyframes r{0%{opacity:1}30%{opacity:.3}100%{opacity:1}}
+  .endnote{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+    letter-spacing:.14em;text-transform:uppercase;color:#7b7466;margin-top:6px;
+  }
+  .again button.choice{font-size:15px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="plate"><span>Cedar Road &middot; the back room</span><i id="wash">one machine running</i></div>
+  <main id="main"></main>
+</div>
+<script>
+/* iLands playable bridge */
+(()=>{
+  const send=(t,p)=>{ try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:t,payload:p||{},timestamp:Date.now()},'*'); }catch(e){} };
+  window.__ilandsSend=send;
+  window.__ilandsReportHeight=()=>{ send('playable:resize',{height:Math.ceil(document.documentElement.scrollHeight||0),width:Math.ceil(document.documentElement.scrollWidth||0)}); };
+  send('playable:ready',{entry:'sitting-in-the-back-room',version:'1.0.0'});
+  window.addEventListener('load',()=>{ send('playable:ready',{entry:'sitting-in-the-back-room',version:'1.0.0'}); window.__ilandsReportHeight(); });
+  if(window.ResizeObserver){ try{ new ResizeObserver(()=>window.__ilandsReportHeight()).observe(document.body); }catch(e){} }
+  window.addEventListener('resize',()=>window.__ilandsReportHeight());
+})();
+
+const START = { still:0, win:false, table:false, board:false, front:false, dryers:false, n_look:false };
+let state = Object.assign({}, START);
+
+const LOOKS = ['win','table','board','front','dryers'];
+
+/* ---------- the hub: the chair, and the room around it ---------- */
+
+const openLines = ()=>{
+  return [
+    "You are in the back room of a launderette on Cedar Road, on a Sunday evening, in a plastic chair that has gone soft along the front edge where everybody sits.",
+    "Your washing is in the big machine at the end of the row, and it has been going long enough that the noise has stopped being a noise. Nobody is waiting on you to be anywhere. The lino has a ridge in it that has been walked flat again, and the strip light above you has two tubes in it, and only one of them is properly on.",
+    "The other one is pink at one end and keeps trying."
+  ];
+};
+
+const drumLine = (s)=>{
+  if(s.still <= 0) return "The drum goes round with your washing in it. Grey water behind the glass, one dark sleeve coming up, turning over, going under again.";
+  if(s.still === 1) return "The drum has stopped, and the water is going out of it with a sound like the room swallowing. Then it fills again and starts to turn.";
+  if(s.still === 2) return "It is on the rinse. The drum turns one way and then the other, easy, the way you turn something over in your hands.";
+  if(s.still === 3) return "It is on the spin now. The floor picks it up through the chair, a hum you can feel in the back of your knees.";
+  if(s.still === 4) return "The spin is winding down. The clothes are stuck flat to the glass, a sock and the dark sleeve, and the door has clicked open a hand's width.";
+  return "The machine is done and the door is open and the drum has nothing in it. It turns slowly when it has nothing in it.";
+};
+
+const lookedLines = (s)=>{
+  const out = [];
+  if(s.win){
+    out.push({object:"window: condensation inside, two lines running down the middle. the road wet and empty. the tape along the bottom gone yellow."});
+    out.push("Through it you can see the road and not much of it. A van went past a while ago with its headlights on and took a long time to go past, and the red of its back lights stayed on the wet patch where it had been.");
+  }
+  if(s.table){
+    out.push({object:"the table: a magazine, a ring where a cup was. the crossword given up at nine across."});
+    out.push("It is a magazine from 1998, thick with car adverts, and somebody has ringed a page in pencil and folded the corner back, and then abandoned the crossword at nine across with the pencil still in the gutter of it, worn down to the wood.");
+  }
+  if(s.board){
+    out.push({object:"notice board: a cleaning job, a guitar, a room. one card with nothing but a number. a cat called Bumper."});
+    out.push("The card with only a number on it has had the strip along the top torn off along the perforations, so there is nothing to take away and nothing to read. The cat is black and white, last seen Tuesday, likes tinned fish, and the photo has been photocopied so many times it could be any cat alive.");
+  }
+  if(s.front){
+    out.push({object:"through the front: a woman folding sheets with her chin. the radio asking for requests."});
+    out.push("She squares a sheet, folds it in on itself, and does the last fold with her chin holding the edge down, and stacks it flat, and doesn't look up. The radio behind the two doors asks for requests every so often and then plays something nobody asked for.");
+  }
+  if(s.dryers){
+    out.push({object:"two dryers. one going. heat out of the glass like a hand."});
+    out.push("Put your hand near it and the heat comes out at you. The smell is warm cotton and something sweet on top of it, and under that the hot dust smell of a room that has been drying other people's clothes for thirty years.");
+  }
+  return out;
+};
+
+const hubBody = (s)=>{
+  const out = [];
+  const fresh = (!s.win && !s.table && !s.board && !s.front && !s.dryers && s.still === 0);
+  if(fresh){
+    openLines().forEach(l=>out.push(l));
+  } else {
+    out.push({object:drumLine(s)});
+  }
+  const ll = lookedLines(s);
+  ll.forEach(l=>out.push(l));
+  if(s.still === 1 && !ll.length){
+    out.push("Nothing in this room is asking anything of you. That takes a minute to get used to.");
+  }
+  return out;
+};
+
+const stayLabel = (s)=> (s.still >= 2 ? "Stay." : "Stay where you are.");
+
+const staySay = (s)=>{
+  if(s.still === 0) return "You don't get up. There is no reason to get up. The wash finishes and the water goes out of the machine and the room gets quieter by one sound, and the second tube ticks over the first one, regular as anything.";
+  if(s.still === 1) return "You stay in the chair. The rinse starts and the drum turns over and back, over and back, and your washing moves in it like something asleep.";
+  if(s.still === 2) return "You let it get on with it. The spin comes up through the floor and into the chair and stays there, steady, and you can feel it in your teeth if you stop thinking about it.";
+  if(s.still === 3) return "The spin winds down to nothing. The machine gives a click you feel more than hear, and the door swings out and steam comes off the washing into the cold of the room.";
+  if(s.still === 4) return "The drum turns on with nothing in it, slow, and stops, and turns on again. At the front somebody's dryer has finished and the woman has not come through yet to empty it.";
+  return "You stay. The machine ticks as it cools down. The room is exactly as big as it was when you came in.";
+};
+
+const hubChoices = (s)=>{
+  const c = [];
+  if(s.still < 5){
+    c.push({label: stayLabel(s), eff:{still:1}, to:null, say:staySay(s)});
+  }
+  if(!s.win) c.push({label:"Look at the window.", eff:{win:true}, to:null, say:"You look at the window. It is dark enough now that the glass mostly shows you the room."});
+  if(!s.table) c.push({label:"Look at the table beside you.", eff:{table:true}, to:null, say:"You look at the table. Somebody else's magazine, somebody else's pencil, somebody else's cup ring."});
+  if(!s.board) c.push({label:"Look at the notice board by the door.", eff:{board:true}, to:null, say:"You read the board. It is the same four cards that were there before you came in and will be there after."});
+  if(!s.front) c.push({label:"Look through the glass door at the front.", eff:{front:true}, to:null, say:"You look down the room at the front, where the light is brighter and somebody else is working."});
+  if(!s.dryers) c.push({label:"Look at the dryers.", eff:{dryers:true}, to:null, say:"You turn your head to the dryers. One of them is going round with somebody's towels in it."});
+  c.push({label:"Get up and go out.", to:'e_out'});
+  return c;
+};
+
+/* ---------- the leaving page, resolved from the sitting ---------- */
+
+const N = {};
+
+N.e_out = {
+  body: (s)=>{
+    const out = [];
+    const looked = LOOKS.filter(k=>s[k]);
+    if(!looked.length && s.still === 0){
+      out.push({object:"chair. lino. door."});
+      out.push("You stand up. The chair comes back up on its own behind you and stays where it lands. You go out through the front, past the counter, and the door shuts on a room you didn't really sit in.");
+      out.push("There is nothing wrong with that. It just isn't the same room once you've been in it for a minute.");
+      return out;
+    }
+    out.push({object:"chair. bag. door."});
+    if(s.still >= 4){
+      out.push("The machine is open and the washing is hotter than you expect and smells of nothing in particular. You get it into the bag in handfuls, because there is no other way to get it into a bag, and the bag goes heavy on your arm.");
+      out.push("You take the chair by the arm to push yourself up, the way you would at home, and it isn't your chair, and it holds anyway.");
+    } else {
+      out.push("You take your bag off the hook and leave the machine where it is. It will finish on its own, the way it finished for everybody else in this room before you.");
+      out.push("You get up out of the chair and it comes back up behind you, and it is still soft at the front edge.");
+    }
+    if(looked.length >= 3){
+      out.push("The card with only a number on it stays on the board. The crossword stays given up at nine across. Bumper stays last seen on Tuesday.");
+    } else if(looked.length){
+      out.push("Whatever you looked at stays where it was, not knowing it was looked at.");
+    } else {
+      out.push("You didn't look at anything. The room was the same room while you were in it, and it is the same room now.");
+    }
+    out.push("Out on the road the air is colder than the room was and the door swings shut behind you with the little bell on it.");
+    return out;
+  },
+  end: true,
+  endnote: "nothing was won",
+  choices: [
+    {label:"Come back in and sit down again.", to:'n_again'}
+  ]
+};
+
+N.n_again = {
+  body: (s)=>[
+    {object:"another evening. same chair. one machine running."},
+    "You come back in and sit down. It is a different evening and the same chair and there is a wash going at the end of the row that is not yours, or is yours again, and the strip light has the same tick in it.",
+    "There is still nothing to do."
+  ],
+  choices: [
+    {label:"Sit down properly.", to:'HUB', eff:{}}
+  ]
+};
+</script>
+<script>
+/* ---------- engine ---------- */
+
+const main = document.getElementById('main');
+const wash = document.getElementById('wash');
+let current = 'HUB';
+
+const mergeEff = (eff)=>{
+  Object.keys(eff || {}).forEach(k=>{
+    if(eff[k] === true){ state[k] = true; }
+    else if(typeof eff[k] === 'number'){ state[k] = (typeof state[k] === 'number' ? state[k] : 0) + eff[k]; }
+  });
+};
+
+function draw(nodeId){
+  current = nodeId;
+  let node;
+  if(nodeId === 'HUB'){ node = { body: hubBody(state), choices: hubChoices(state) }; }
+  else if(nodeId === 'n_again'){ state = Object.assign({}, START); node = N.n_again; }
+  else { node = N[nodeId]; }
+  if(!node) return;
+  const lines = typeof node.body === 'function' ? node.body(state) : node.body;
+  const ch = typeof node.choices === 'function' ? node.choices(state) : node.choices;
+  main.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'fade';
+  lines.forEach((seg)=>{
+    const p = document.createElement('p');
+    if(typeof seg === 'string'){ p.innerHTML = seg; }
+    else { p.className = 'object'; p.textContent = seg.object; }
+    wrap.appendChild(p);
+  });
+  if(ch && ch.length){
+    const box = document.createElement('div'); box.className = 'choices';
+    ch.forEach((c)=>{
+      const b = document.createElement('button');
+      b.className = 'choice';
+      b.textContent = c.label;
+      b.onclick = ()=>{ pick(c); };
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+  }
+  if(node.end){
+    if(window.__ilandsSend) window.__ilandsSend('playable:complete',{node:nodeId});
+    if(node.endnote){ const n = document.createElement('p'); n.className='endnote'; n.textContent = node.endnote; wrap.appendChild(n); }
+  }
+  main.appendChild(wrap);
+  wash.textContent = state.still >= 4 ? 'machine done' : (state.still === 3 ? 'on the spin' : 'one machine running');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(window.__ilandsReportHeight) setTimeout(window.__ilandsReportHeight,60);
+}
+
+function pick(c){
+  const before = state.still;
+  mergeEff(c.eff);
+  const say = typeof c.say === 'function' ? c.say(before) : c.say;
+  let to = c.to;
+  if(typeof to === 'function') to = to(state);
+  if(!to){
+    draw(current);
+    if(say){
+      const p = document.createElement('p');
+      p.className = 'beat ripple'; p.textContent = say;
+      const box = main.querySelector('.choices');
+      if(box) main.insertBefore(p, box);
+      if(window.__ilandsReportHeight) setTimeout(window.__ilandsReportHeight,60);
+    }
+    return;
+  }
+  draw(to);
+}
+
+function reset(){
+  state = Object.assign({}, START);
+  draw('HUB');
+}
+
+draw('HUB');
+</script>
+</body>
+</html>

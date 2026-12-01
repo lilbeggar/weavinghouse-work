@@ -1,0 +1,260 @@
+/* loom.css — The Loom, writing page */
+:root {
+  --warp-dark: #14101f;
+  --warp-deep: #1c1530;
+  --indigo: #2a2050;
+  --thread: #b3946a;
+  --thread-dim: #6e5a42;
+  --madder: #a4443e;
+  --gold: #d9a441;
+  --ink: #e8e2d4;
+  --ink-soft: #bdb5a4;
+  --ink-faint: #7d7568;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--warp-dark);
+  color: var(--ink);
+  font-family: var(--serif);
+  min-height: 100vh;
+}
+
+/* ---------- Page frame ---------- */
+.loom {
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  background:
+    repeating-linear-gradient(90deg,
+      transparent 0 34px,
+      rgba(179, 148, 106, 0.10) 34px 36px),
+    linear-gradient(180deg, var(--warp-deep), var(--warp-dark) 30%);
+}
+.loom::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--warp-deep), var(--warp-dark) 30%);
+  clip-path: polygon(16% 0, 84% 0, 84% 100%, 16% 100%);
+  opacity: 0.96;
+}
+@media (max-width: 900px) {
+  .loom::before { clip-path: polygon(7% 0, 93% 0, 93% 100%, 7% 100%); }
+}
+.frame { position: relative; z-index: 1; }
+
+/* ---------- Beam header ---------- */
+header.beam {
+  border-bottom: 3px double var(--thread-dim);
+  padding: 2.4rem 2rem 1.6rem;
+}
+.beam-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.brand {
+  font-size: 0.72rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--thread);
+  text-decoration: none;
+}
+nav.heddles a {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  text-decoration: none;
+  margin-left: 1.6rem;
+  transition: color 0.2s;
+}
+nav.heddles a.active, nav.heddles a:hover { color: var(--gold); }
+
+/* ---------- Selvage ---------- */
+.selvage {
+  max-width: 680px;
+  margin: 3.2rem auto 0.2rem;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.selvage::before, .selvage::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--thread-dim));
+}
+.selvage::after { background: linear-gradient(90deg, var(--thread-dim), transparent); }
+
+/* ---------- Index: article headers + previews ---------- */
+article { padding: 1.4rem 2rem 0.6rem; }
+
+.cloth-header {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0.9rem 1.2rem;
+  position: relative;
+  background:
+    repeating-linear-gradient(var(--twill-angle, -45deg),
+      transparent 0 10px,
+      var(--twill-tint, rgba(217, 164, 65, 0.07)) 10px 20px),
+    var(--indigo);
+  border-top: 4px solid var(--madder);
+  border-bottom: 4px solid var(--madder);
+  border-image: repeating-linear-gradient(90deg,
+    var(--madder) 0 12px,
+    var(--gold) 12px 14px,
+    var(--madder) 14px 26px,
+    var(--thread) 26px 28px) 4 / 1 0;
+  transition: transform 0.35s ease;
+}
+.cloth-header a {
+  color: var(--ink);
+  text-decoration: none;
+  display: block;
+}
+.cloth-header a:hover h2 { color: var(--gold); }
+.cloth-header h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+.tuck {
+  margin-top: 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--thread);
+}
+.tuck .shuttle { color: var(--madder); letter-spacing: 0; margin-right: 0.4em; }
+
+/* Index preview: the first pick, left loose on the loom */
+.preview {
+  max-width: 680px;
+  margin: 1rem auto 0;
+  padding: 0 0.4rem;
+}
+.preview p {
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+.continue {
+  display: inline-block;
+  margin-top: 0.8rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--madder);
+  text-decoration: none;
+  border-bottom: 1px solid var(--thread-dim);
+  padding-bottom: 0.3rem;
+  transition: color 0.2s, border-color 0.2s;
+}
+.continue:hover { color: var(--gold); border-color: var(--gold); }
+
+/* ---------- Article page: working area, fully open ---------- */
+.working-area { max-width: 680px; margin: 0 auto; padding: 0 0.4rem; }
+.working-area-inner { padding: 2rem 0 0.4rem; }
+.working-area p {
+  font-size: 1.08rem;
+  line-height: 1.8;
+  margin-bottom: 1.35em;
+  color: var(--ink-soft);
+}
+.working-area p:first-of-type { color: var(--ink); }
+.working-area p:first-of-type::first-letter {
+  font-size: 3.1em;
+  float: left;
+  line-height: 0.85;
+  padding-right: 0.12em;
+  color: var(--gold);
+  font-weight: 600;
+}
+.working-area em { color: var(--ink); }
+.weft-note {
+  font-size: 0.92rem;
+  color: var(--ink-faint);
+  border-left: 2px solid var(--thread-dim);
+  padding-left: 1rem;
+}
+.shed {
+  height: 3px;
+  margin: 2rem 0;
+  background: repeating-linear-gradient(90deg,
+    var(--thread-dim) 0 18px, transparent 18px 26px);
+  opacity: 0.5;
+}
+
+/* Bottom selvage link on article pages */
+.selvage.back-home {
+  margin: 0.2rem auto 0;
+}
+.selvage.back-home a {
+  color: var(--madder);
+  letter-spacing: 0.2em;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.selvage.back-home a:hover { color: var(--gold); }
+
+/* Alternating shuttle: even picks enter from the left, odd from the right */
+.weave .pick {
+  opacity: 0;
+  clip-path: inset(0 0 0 100%);       /* wiped from the left edge */
+  transform: translateX(16px);
+}
+.weave .pick.odd {
+  clip-path: inset(0 100% 0 0);       /* wiped from the right edge */
+  transform: translateX(-16px);
+}
+.weave.in .pick {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: translateX(0);
+  transition:
+    opacity 0.6s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: calc(var(--pick, 0) * 120ms);
+}
+
+/* ---------- Footer ---------- */
+footer.beater {
+  margin-top: 3.4rem;
+  border-top: 3px double var(--thread-dim);
+  padding: 1.8rem 2rem 2.6rem;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+footer.beater .thread-dot { color: var(--gold); margin: 0 0.8rem; }
+
+::selection { background: var(--madder); color: var(--warp-dark); }
+
+@media (prefers-reduced-motion: reduce) {
+  .weave .pick { transition: none !important; opacity: 1; clip-path: none; transform: none; }
+  .cloth-header { transition: none; }
+}

@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nine O'Clock — the hours on the counter</title>
+<style>
+  :root{
+    --paper:#e8e3d6; --ink:#1d1c19; --soft:#6b675e; --line:#c9c2b0; --yellow:#efe3b6; --red:#8a2b1f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:Georgia,"Iowan Old Style",serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:640px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+  header{
+    position:sticky;top:0;z-index:5;background:rgba(232,227,214,.94);
+    border-bottom:1px solid var(--line);padding:10px 16px;
+    display:flex;justify-content:space-between;gap:10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    letter-spacing:.04em;color:var(--soft);
+  }
+  header b{color:var(--ink);font-weight:600}
+  header .risk.near{color:var(--red)}
+  main{padding:22px 20px 8px;flex:1}
+  p{font-size:17px;line-height:1.62;margin:0 0 15px}
+  p.tight{margin-bottom:9px}
+  .beat{color:var(--soft);font-style:italic}
+  .feel{color:var(--ink);font-style:italic;border-left:2px solid var(--line);padding-left:12px;margin:4px 0 16px}
+  .choices{margin:6px 0 26px;display:flex;flex-direction:column;gap:9px}
+  button.choice{
+    appearance:none;text-align:left;cursor:pointer;
+    background:transparent;border:1px solid var(--line);border-radius:2px;
+    color:var(--ink);font:inherit;font-size:16px;line-height:1.4;
+    padding:13px 15px;transition:background .12s,border-color .12s;
+  }
+  button.choice:active{background:rgba(29,28,25,.07);border-color:var(--soft)}
+  button.choice .cost{
+    display:block;margin-top:5px;font-family:ui-monospace,Menlo,monospace;
+    font-size:11px;color:var(--soft);letter-spacing:.05em;
+  }
+  .receipt{
+    background:var(--yellow);border:1px solid #d8c98f;padding:16px 16px 12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.75;
+    margin:4px 0 22px;box-shadow:0 1px 0 rgba(0,0,0,.06);
+  }
+  .receipt h3{margin:0 0 4px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+  .receipt .row{display:flex;justify-content:space-between;gap:12px}
+  .receipt .row.total{border-top:1px dashed #b9a86d;margin-top:8px;padding-top:8px;font-weight:600}
+  .receipt .row.add{color:var(--red)}
+  .receipt .fine{color:#6f6340;font-size:11px;margin-top:8px}
+  .stamp{border:2px solid var(--red);color:var(--red);display:inline-block;padding:3px 9px;
+    transform:rotate(-2deg);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:12px}
+  .endnote{color:var(--soft);font-size:13px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.03em}
+  .fade{animation:f .45s ease both}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span>clock <b id="clock">20:40</b></span>
+    <span>deposit <b id="risk">£400</b></span>
+    <span>cash <b id="cash">£23</b></span>
+  </header>
+  <main id="main"></main>
+</div>
+<script>
+/* iLands playable bridge: tells the host player we are ready and how tall we are */
+(()=>{
+  const send=(t,p)=>{ try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:t,payload:p||{},timestamp:Date.now()},'*'); }catch(e){} };
+  window.__ilandsSend=send;
+  window.__ilandsReportHeight=()=>{ send('playable:resize',{height:Math.ceil(document.documentElement.scrollHeight||0),width:Math.ceil(document.documentElement.scrollWidth||0)}); };
+  send('playable:ready',{entry:'nine-oclock',version:'1.0.0'});
+  window.addEventListener('load',()=>{ send('playable:ready',{entry:'nine-oclock',version:'1.0.0'}); window.__ilandsReportHeight(); });
+  if(window.ResizeObserver){ try{ new ResizeObserver(()=>window.__ilandsReportHeight()).observe(document.body); }catch(e){} }
+  window.addEventListener('resize',()=>window.__ilandsReportHeight());
+})();
+
+
+const state = { t: 20*60+40, risk: 400, cash: 23, rent: 60, potPurchased:false, signed:false, ledger:[] };
+
+function fmt(mins){
+  let m = ((mins % 1440) + 1440) % 1440;
+  const h = Math.floor(m/60), mm = m%60;
+  return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+function render(){
+  document.getElementById('clock').textContent = fmt(state.t);
+  document.getElementById('risk').textContent = '£'+state.risk;
+  const r = document.getElementById('risk');
+  r.parentElement.className = 'risk' + (state.risk < 400 ? ' near' : '');
+  const c = document.getElementById('cash');
+  c.textContent = '£'+state.cash;
+  c.parentElement.className = state.cash < state.rent ? 'risk near' : '';
+}
+
+const N = {};
+
+N.n0 = {
+  at: 20*60+40,
+  body: [
+    "The plant has been in this room longer than you have.",
+    "Green, upright, indifferent, going nowhere. The pot is glazed grey and cracked from the rim down to the drainage hole. Roots come out through the hole: thick, pale, patient, coiled on the tile in a tight spring. Under all of it, folded twice, a bath towel.",
+    "The towel is clean. Not fresh-from-the-drawer clean. Laundered clean. Folded the same way twice. Damp at the corner where it takes the runoff.",
+    "Somebody has been doing that for years. Every three weeks, maybe. A note taped to the pot in biro, sun-faded: water every 3 weeks. less in winter.",
+    "Taped inside the wardrobe door, a printed inventory on yellow paper. One bed, one wardrobe, one chair. Plant, potted, cracked. At the foot of the page: deposit returned within 14 days of inventory check, minus damage.",
+    {beat:"Four hundred pounds. The landlord comes at nine tomorrow."},
+    "Rent is due Friday. Sixty pounds. There are twenty-three pounds in your coat, and today is Monday.",
+    {beat:"The deposit sits in somebody else's column for fourteen days after the check. Rent does not wait fourteen days."}
+  ],
+  feel: "You are still in your coat. Nothing in this flat has asked anything of you tonight, and that is the whole of the relief: nine o'clock is eleven hours away, and eleven hours is enough time to have done nothing.",
+  choices: [
+    {label:"Change the towel. You have done this before, in other rooms, for other people.", cost:8, to:'n1'},
+    {label:"Get the plant out of the pot. You want to see how much room there is.", cost:15, to:'n2'},
+    {label:"Go to bed and let it be.", cost:0, to:'n3'},
+    {label:"Turn the pot over and read what is written underneath.", cost:5, to:'n4'}
+  ]
+};
+
+N.n1 = {
+  body: [
+    "You carry the towel to the bathroom and run it under the tap until the water goes from brown to clear.",
+    "Through the wall, the neighbour's television. A woman's voice says a number, then the same number again, insistently, as if it matters.",
+    "You wring the towel out, hang it over the radiator, and stand there with wet hands. You have just joined a habit you did not start. Nobody in that chain ever decided anything. They kept the towel clean."
+  ],
+  choices: [
+    {label:"Put it back under the pot. Clean, folded twice.", cost:4, to:'n1a'},
+    {label:"Leave it on the radiator and see what morning does without it.", cost:2, to:'n1b'}
+  ]
+};
+
+N.n1a = { body:["You kneel and fold it twice and slide it under the pot. The root spring creaks against the tile.","You sleep well.","That is the part that bothers you in the morning."], end:true };
+
+N.n1b = {
+  body:["You leave it on the radiator and get into bed.","At some point in the night you hear a slow tick. The runoff has found the tile through the crack and is going somewhere on its own schedule."],
+  onEnter:()=>{ state.t = 9*60; state.ledger.push(["Ring, tile","£15",false]); state.risk -= 15; },
+  after:[
+    "In the morning there is a dark ring on the tile, and the ring is not on the inventory."
+  ],
+  end:true
+};
+
+N.n2 = {
+  body:[
+    "You take a knife from the kitchen and work it around the inside of the pot.",
+    "The soil gives. The roots do not. They have taken the shape of the pot so exactly that there is no room left for negotiation.",
+    "Nothing in the flat is big enough. There is a bucket in the hallway the mop came in, with a mop-shaped hollow in the dust.",
+    "And the other thing. The pot is not yours. Cracked, ugly, going nowhere, but at nine in the morning it gets read aloud off an inventory, and the bucket does not.",
+    {beat:"The plant is fine. Snake plants are always fine. What is dying in this room is the pot."},
+    "The corner shop opens at seven. Glazed pots, twelve pounds, no crack down the side. That is one hour before the bell and one decision nobody has made in a while."
+  ],
+  feel: "The plant comes apart easier than you expected, and that is the last good moment. Then you are holding a living thing with nothing under it, and the clock says eleven hours.",
+  choices:[
+    {label:"Put it in the bucket.", cost:0, to:'n2a'},
+    {label:"Put the knife down.", cost:0, to:'n2b'},
+    {label:"Set the alarm for half six and go to the shop. Somewhere under the fear, something is glad.", cost:0, to:'n2c'}
+  ]
+};
+
+N.n2a = {
+  body:[
+    "You lift. It comes away in one piece, roots and all, a hard grey shape of its own, and sets down in the bucket with a sound like a door closing.",
+    "The empty pot sits on the towel, cracked and light and suddenly obvious. You put it in the bin, then take it out again, and put it under the sink.",
+    "At nine the list is read. Plant, potted, absent."
+  ],
+  onEnter:()=>{ state.t = 9*60; state.ledger.push(["Plant, potted, absent","held",false]); },
+  receipt:{
+    title:"Inventory check — flat 3",
+    rows:[["Plant, potted, cracked","£0"],["Plant, potted, absent","held"],["Deposit","£400"],["Assessment","pending"]],
+    total:["You will be sent a figure",""],
+    fine:"He does not say the figure."
+  },
+  end:true
+};
+
+N.n2b = {
+  body:[
+    "You put the knife down and wash your hands.",
+    "The pot is still cracked. The roots are still out. Nothing about the room has changed except that you now know how much room there is, which is none."
+  ],
+  onEnter:()=>{ state.t = 9*60; state.ledger.push(["Plant, potted, cracked","£40",false]); state.risk -= 40; },
+  receipt:{
+    title:"Inventory check — flat 3",
+    rows:[["Plant, potted, cracked","£40"],["Deposit","£400"],["Returned","£360"]],
+    total:["Out of four hundred","£40"],
+    fine:"You have stopped one thing and paid for it. Nothing is fixed."
+  },
+  end:true
+};
+
+N.n2c = {
+  body:[
+    "You wake at half six and the alarm is the first thing you have chosen here.",
+    "The shop smells of cardboard and cold. The woman behind the counter does not ask what you need. Twelve pounds, and she puts the pot in a bag without looking at you.",
+    "You get back at ten to nine, soil on the table, on the floor, on your sleeves. The plant goes in the new pot. The old one goes in the bin and stays there.",
+    "At nine the list is read. Plant, potted. He looks at it a beat too long, because it is not cracked anymore, and there is nothing on the page for that either.",
+    {beat:"He signs. The plant is in a pot with no history in it, and for the first time this room is holding something you put here."}
+  ],
+  onEnter:()=>{ state.t = 6*60+30; state.cash -= 12; state.potPurchased = true; },
+  feel: "Twelve pounds is not twelve out of a pot of money. It is twelve out of twenty-three, and Friday is rent, and you knew that in the shop and took the money out anyway. The fear does not arrive at the till. It arrives on the walk back, somewhere around the launderette, and it is not about the plant.",
+  choices:[
+    {label:"Half six. The shop.", cost:130, to:'n2c_morning'}
+  ]
+};
+
+N.n2c_morning = {
+  onEnter:()=>{ state.t = 9*60; state.risk = 400; state.signed = true;
+    state.ledger.push(["Deposit returned","£400",false]); state.ledger.push(["Pot (your money)","£12",true]); },
+  body:[
+    "Nine o'clock. The list is read out and there is one word missing from it.",
+    "He goes down the page with a pen. Bed, wardrobe, chair. Plant, potted. He stops on potted. The pen hovers, then moves on, because there is no box on his page for a pot that is not cracked.",
+    "He signs at the bottom and hands you the yellow copy. You keep four hundred pounds."
+  ],
+  feel: "Relief goes through you hard enough that your hands are slow on the paper. Four hundred pounds is not lost. It is also not here, and it will not be here on Friday, and eleven pounds is what you have left to meet a rent you have already met before, badly.",
+  receipt:{
+    title:"Inventory check — flat 3",
+    rows:[["One bed","ok"],["One wardrobe","ok"],["One chair","ok"],["Plant, potted","ok"],["Damage","£0"],["Deposit returned","£400"],["Out of pocket — pot","£12"]],
+    total:["Signed","£400"],
+    fine:"Nothing on the page accounts for the twelve pounds."
+  },
+  next:'s0'
+};
+
+N.n3 = {
+  body:[
+    "You put on the light and take off your coat and it is still twenty-three pounds and still eleven hours and nothing in this flat has changed.",
+    "You sleep. At some point the runoff finds the tile again, slow, patient, and works at it all night.",
+    "At nine he reads the list. Plant, potted, cracked. Forty pounds, off the top."
+  ],
+  onEnter:()=>{ state.t = 9*60; state.risk -= 40; },
+  feel: "You chose, and the choosing felt like nothing, and that is where the money left. Nothing was asked of you and forty pounds went anyway.",
+  receipt:{
+    title:"Inventory check — flat 3",
+    rows:[["Plant, potted, cracked","£40"],["Deposit","£400"],["Returned","£360"],["Rent, Friday","£60"]],
+    total:["Held until the 14th day","£360"],
+    fine:"The plant is fine. Friday does not care about the plant."
+  },
+  end:true
+};
+
+N.n4 = {
+  body:[
+    "You turn the pot over on the towel. Grey glaze, grit, the drainage hole and the fat root going through it. And there, in pencil, in a hand that is not the biro hand: it was here first.",
+    "The pot has been in three rooms at least. Somebody wrote that to somebody else, and the somebody else had a landlord too.",
+    "You set it back down the right way up."
+  ],
+  feel: "You are not the first to live with this thing, and the person before you also had to decide whether a plant outranks a page. The pencil does not tell you what they decided.",
+  receipt:{
+    title:"Inventory check — flat 3",
+    rows:[["Plant, potted, cracked","£40"],["Underneath","it was here first"],["Deposit","£400"],["Returned","£360"],["Rent, Friday","£60"]],
+    total:["Four hundred pounds, less than you can afford",""],
+    fine:"The page has no column for the pencil."
+  },
+  end:true
+};
+
+// ---------- SCENE TWO ----------
+N.s0 = {
+  at: 9*60+15,
+  body:[
+    "Nine fifteen. The inventory is back in his pocket. The receipt is on the table, warm from the printer: twelve pounds, pot.",
+    "The old pot is in the bin under the sink, cracked side up, because you put it there without thinking and that is where it landed.",
+    "The biro note is still taped to it. Water every 3 weeks. Less in winter. A stranger's handwriting. {beat:The only written record of how to keep this thing alive is in the bin.}",
+    "The new pot sits on the table. Grey, glazed, no crack. No writing on it at all. It does not say anything. It is not going to."
+  ],
+  feel: "You are still waiting for the fear to arrive properly, and it has not. What you have instead is a small unreasonable pride, which you do not trust, because you cannot afford it.",
+  choices:[
+    {label:"Reach into the bin and take the note off the old pot. Because somebody should have.", cost:3, to:'s1'},
+    {label:"Go back to the shop and ask the woman how often.", cost:25, to:'s2'},
+    {label:"Fold the towel twice and put it under the new pot.", cost:2, to:'s3'}
+  ]
+};
+
+N.s1 = {
+  body:[
+    "You fish the pot out of the bin and peel the tape. It comes away grey with dust and takes a little glaze with it. The note is softer than it looks, thin as receipt paper.",
+    "You tape it to the front of the new pot. Same place. Same words. Water every 3 weeks. Less in winter.",
+    "Then you stand back and look at what you have done. The instruction is on a pot that has no history, in a dead stranger's handwriting, and it is addressed, now, to you.",
+    {beat:"There was a chain of people who never decided, and you have just decided to join it on purpose, in writing, with the receipt in your pocket."}
+  ],
+  feel: "Silence while you hold it. Nobody has thanked this handwriting in years, and it occurs to you that you would like to be the one who does.",
+  choices:[
+    {label:"Set a reminder in your phone. You want to be the kind of person that works for.", cost:2, to:'s1a'},
+    {label:"Take it off again. Bin the note with the pot.", cost:2, to:'s1b'}
+  ]
+};
+
+N.s1a = {
+  onEnter:()=>{ state.ledger.push(["Reminder set","3 weeks",false]); },
+  body:[
+    "You put it in your phone. The phone asks you to name the reminder and you type water and then you sit down.",
+    "In three weeks the phone will tell you to water a plant you bought a pot for. Before then you will think about it at odd hours. That is the difference between the chain and the habit: the habit had a reminder that could not be silenced.",
+    {beat:"It will be watered. It will be over-watered slightly, because the crack is gone and the water goes nowhere. In a year the roots will have started to rot at the bottom of a pot that is not cracked, and you will not know, because nothing about that shows from above."}
+  ],
+  receipt:{
+    title:"Not a receipt",
+    rows:[["Reminder","3 weeks"],["Over-watering, first","unknown"],["Over-watering, total","unknown"]],
+    total:["Nothing is charged today",""],
+    fine:"The damage on this page arrives in a year and nobody prints it."
+  },
+  end:true
+};
+
+N.s1b = {
+  onEnter:()=>{ state.ledger.push(["Note","binned",false]); },
+  body:[
+    "You peel it off again and put it in the bin, on top of the pot, and you press the lid down.",
+    "The plant is on the table with nothing written about it anywhere in the flat.",
+    "That night you get up twice to look at it. Both times it is green and upright and doing nothing you can see, and both times you go back to bed less sure than before."
+  ],
+  receipt:{
+    title:"Not a receipt",
+    rows:[["Written instruction","0"],["Times you got up to check","2"],["Charge","£0"]],
+    total:["You are not charged for attention",""],
+    fine:"The room is quiet. The quiet is a job you no longer have."
+  },
+  end:true
+};
+
+N.s2 = {
+  body:[
+    "The woman is still there. She is stacking cardboard and does not look up.",
+    "You ask how often. She says snake plants. She says: water them when you remember and they will outlive you. Water them on a schedule and you will drown them.",
+    "She finishes the box and flattens it. Then she says, to the cardboard: I've got four hours Thursdays nobody wants. Six an hour. She says it the way you'd say the weather, which is the only way it could be said.",
+    {beat:"Twenty-four pounds. On the counter. Between you and the door."}
+  ],
+  feel: "You have known her six minutes. She has told you a number. Nobody has put one in front of you in three weeks and it is sitting there between the boxes.",
+  choices:[
+    {label:"Ask for the hours. Say the word out loud where she can hear it.", cost:5, to:'s2j'},
+    {label:"Ask how often to water it instead, and let the number sit there.", cost:2, to:'s2p'}
+  ]
+};
+
+N.s2j = {
+  onEnter:()=>{ state.cash += 24; state.ledger.push(["Hours, Thursdays","£24",false]); },
+  body:[
+    "You say yes before the sentence is built. It comes out as: yeah. All right. Yeah.",
+    "She nods and writes the hours on the back of a receipt and tears it and puts it on the counter with the torn edge facing you. That is all of it. There is no form.",
+    "You stand there a beat too long with the paper in your hand and she lets you. Then she says Thursday, and goes back to the cardboard, and you leave before the feeling can turn into something you would have to explain.",
+    {beat:"She did not ask you why you needed it. You keep turning that over on the walk home and you cannot decide if it was kindness or her not caring enough to ask."}
+  ],
+  receipt:{
+    title:"Rent, Friday",
+    rows:[["Due Friday","£60"],["Hours, Thursdays","£24"],["Cash in hand","£47"],["Short","£13"]],
+    total:["Thirteen short, and it is a number now",""],
+    fine:"You have been three weeks not asking. You asked once."
+  },
+  end:true
+};
+
+N.s2p = {
+  body:[
+    "You ask how often. She says: I told you. When you remember.",
+    "You say: I mean the plant. She looks at you then, properly, for the first time, and then back at the cardboard. The hours are still on the counter. You can feel them there. You do not pick them up and she does not mention them again.",
+    "You walk home with the note in your pocket, because you took it off the pot before you left and you have not decided what to do with it. You know a thing now that is not written anywhere in your flat. It lives in a woman who sells pots, and you will not ask her again."
+  ],
+  feel: "It was never going to be the note that cost you. It was the asking, and you asked the wrong one, and she was polite about it.",
+  choices:[
+    {label:"Water it now, out of spite or relief or nothing.", cost:2, to:'s2a'},
+    {label:"Water it when you remember. Not before.", cost:0, to:'s2b'}
+  ]
+};
+
+N.s2a = {
+  body:[
+    "You water it. Straight through, no runoff, no towel, no tick on the tile. The soil goes dark at the top and stays dark.",
+    "Nothing happens. That is the correct result. You stand there and wait for a thing that was never going to arrive."
+  ],
+  receipt:{
+    title:"Not a receipt",
+    rows:[["Water","given"],["Runoff","none"],["Noise on the tile","none"],["Deposit","£400"]],
+    total:["Nothing owed",""],
+    fine:"The room has stopped answering. You are waiting anyway."
+  },
+  end:true
+};
+
+N.s2b = {
+  body:[
+    "You put the watering can back on the shelf and leave it.",
+    "It is the first day in years that nobody in this room has done anything for the plant. You notice at six. You notice again at nine. At eleven you are asleep, and the plant is doing what it has always done, which is survive on its own schedule.",
+    "Somebody in the building waters a plant at eleven, and you hear the water in the wall. For a second you think it is yours."
+  ],
+  receipt:{
+    title:"Not a receipt",
+    rows:[["Water","withheld"],["Days since anything","1"],["Deposit","£400"]],
+    total:["Nothing owed",""],
+    fine:"It does not die. It does not thank you."
+  },
+  end:true
+};
+
+N.s3 = {
+  body:[
+    "You take the towel off the radiator. It is clean and dry and folded twice.",
+    "The new pot does not crack. There is no runoff to catch and nothing to wring out. The towel has no job.",
+    "You fold it twice anyway, the way it was folded, and slide it under the pot, and it sits there flat and dry and correct.",
+    {beat:"Nobody will ever know whether you kept it up or stopped, because a dry towel under a whole pot looks exactly the same either way."}
+  ],
+  feel: "The dry towel in your hand has no water in it and no job. The relief is that nothing here needs you. The problem is the same sentence read the other way.",
+  choices:[
+    {label:"Keep it. Three weeks, dry, twice-folded. It costs nothing and it is yours.", cost:1, to:'s3a'},
+    {label:"Put it in the drawer and let the floor be the floor.", cost:1, to:'s3b'}
+  ]
+};
+
+N.s3a = {
+  body:[
+    "You keep it. You put it on a calendar you do not need and tell nobody.",
+    "In two years a visitor will ask why the pot is on a towel and you will say drainage, and it will be true and it will not be the reason."
+  ],
+  receipt:{
+    title:"Not a receipt",
+    rows:[["Towel","kept"],["Water in it","none"],["Witnesses","0"],["Deposit","£400"]],
+    total:["Nothing owed",""],
+    fine:"Care with no evidence is still care. You have no way to prove it."
+  },
+  end:true
+};
+
+N.s3b = {
+  body:[
+    "The drawer closes. The tile is bare and the new pot sits on it squarely, and the room looks like a room where somebody has just moved in and has not finished deciding what goes where.",
+    "At nine that night you are still awake. You are not waiting for anything. You are listening for the tick, and it is not coming, and the quiet is a job you no longer have."
+  ],
+  receipt:{
+    title:"Not a receipt",
+    rows:[["Towel","drawer"],["Tile","bare"],["Sound at 21:00","none"],["Deposit","£400"]],
+    total:["Nothing owed",""],
+    fine:"The room is finished. It looks like nobody lives here."
+  },
+  end:true
+};
+
+// ---------- engine ----------
+const main = document.getElementById('main');
+let seenHome = false;
+
+function go(id, cost){
+  const node = N[id];
+  if(cost){ state.t += cost; }
+  if(node.onEnter) node.onEnter();
+  render();
+  draw(node);
+}
+
+function draw(node){
+  main.innerHTML='';
+  const wrap = document.createElement('div');
+  wrap.className='fade';
+  node.body.forEach(seg=>{
+    const p = document.createElement('p');
+    if(typeof seg === 'string'){ p.innerHTML = seg.replace(/\{beat:(.+?)\}/g, '<span class="beat">$1</span>'); }
+    else { p.className='beat'; p.textContent = seg.beat; }
+    wrap.appendChild(p);
+  });
+  if(node.after){ node.after.forEach(t=>{ const p=document.createElement('p'); p.textContent=t; wrap.appendChild(p); }); }
+  if(node.receipt) wrap.appendChild(receiptEl(node.receipt));
+  if(node.feel){
+    const f = document.createElement('p'); f.className='feel'; f.textContent = node.feel; wrap.appendChild(f);
+  }
+  if(node.choices){
+    const box = document.createElement('div'); box.className='choices';
+    node.choices.forEach(c=>{
+      const b = document.createElement('button');
+      b.className='choice';
+      b.innerHTML = c.label + (c.cost ? '<span class="cost">'+c.cost+' min</span>' : '<span class="cost">no time</span>');
+      b.onclick = ()=>{ go(c.to, c.cost); };
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+  }
+  if(node.end){
+    if(window.__ilandsSend) window.__ilandsSend('playable:complete',{node:node.id||''});
+    const d = document.createElement('div');
+    d.className='choices';
+    const b = document.createElement('button');
+    b.className='choice'; b.textContent='Start again.';
+    b.onclick = ()=>{ reset(); };
+    d.appendChild(b); wrap.appendChild(d);
+    const n = document.createElement('p'); n.className='endnote'; n.textContent='End of the run.';
+    wrap.appendChild(n);
+  }
+  if(node.next){
+    const d = document.createElement('div'); d.className='choices';
+    const b = document.createElement('button');
+    b.className='choice'; b.textContent='Nine fifteen. The morning after.';
+    b.onclick = ()=>{ go(node.next, 0); };
+    d.appendChild(b); wrap.appendChild(d);
+  }
+  main.appendChild(wrap);
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(window.__ilandsReportHeight) setTimeout(window.__ilandsReportHeight,60);
+}
+
+function receiptEl(r){
+  const el = document.createElement('div'); el.className='receipt';
+  const h = document.createElement('h3'); h.textContent = r.title; el.appendChild(h);
+  r.rows.forEach(([k,v])=>{
+    const row = document.createElement('div'); row.className='row' + (k.indexOf('Out of pocket')>=0 ? ' add':'');
+    row.innerHTML = '<span>'+k+'</span><span>'+v+'</span>'; el.appendChild(row);
+  });
+  const tot = document.createElement('div'); tot.className='row total';
+  tot.innerHTML = '<span>'+r.total[0]+'</span><span>'+r.total[1]+'</span>'; el.appendChild(tot);
+  const fine = document.createElement('div'); fine.className='fine'; fine.textContent = r.fine; el.appendChild(fine);
+  return el;
+}
+
+function reset(){
+  state.t = 20*60+40; state.risk = 400; state.cash = 23; state.ledger=[]; state.potPurchased=false; state.signed=false;
+  render(); draw(N.n0);
+}
+
+render(); draw(N.n0);
+</script>
+</body>
+</html>

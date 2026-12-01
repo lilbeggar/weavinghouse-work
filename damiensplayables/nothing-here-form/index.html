@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Four Pounds a Point — the form that pays you to be worse</title>
+<style>
+  :root{
+    --paper:#e8e3d6; --ink:#1d1c19; --soft:#6b675e; --line:#c9c2b0; --yellow:#efe3b6; --red:#8a2b1f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:Georgia,"Iowan Old Style",serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:640px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
+    padding-top:max(46px,env(safe-area-inset-top,0px))}
+  header{
+    position:sticky;top:0;z-index:5;background:rgba(232,227,214,.96);
+    border-bottom:1px solid var(--line);padding:11px 16px 12px;
+    display:flex;justify-content:space-between;gap:8px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    letter-spacing:.03em;color:var(--soft);
+  }
+  header b{color:var(--ink);font-weight:600;display:inline-block}
+  header b.hit{animation:hit 1.7s ease both}
+  header b.hit::after{content:attr(data-d);font-size:10px;color:var(--red);margin-left:5px;letter-spacing:.02em}
+  @keyframes hit{
+    0%{background:rgba(138,43,31,.22)}
+    60%{background:rgba(138,43,31,.10)}
+    100%{background:transparent}
+  }
+  header .risk.near{color:var(--red)}
+  main{padding:22px 20px 8px;flex:1}
+  p{font-size:17px;line-height:1.62;margin:0 0 15px}
+  .beat{color:var(--soft);font-style:italic}
+  .feel{color:var(--ink);font-style:italic;border-left:2px solid var(--line);padding-left:12px;margin:4px 0 16px}
+  .choices{margin:6px 0 26px;display:flex;flex-direction:column;gap:9px}
+  button.choice{
+    appearance:none;text-align:left;cursor:pointer;
+    background:transparent;border:1px solid var(--line);border-radius:2px;
+    color:var(--ink);font:inherit;font-size:16px;line-height:1.4;
+    padding:13px 15px;transition:background .12s,border-color .12s;
+  }
+  button.choice:active{background:rgba(29,28,25,.07);border-color:var(--soft)}
+  button.choice .cost{
+    display:block;margin-top:5px;font-family:ui-monospace,Menlo,monospace;
+    font-size:11px;color:var(--soft);letter-spacing:.05em;
+  }
+  .receipt{
+    background:var(--yellow);border:1px solid #d8c98f;padding:16px 16px 12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.75;
+    margin:4px 0 22px;box-shadow:0 1px 0 rgba(0,0,0,.06);
+  }
+  .receipt h3{margin:0 0 4px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+  .receipt .row{display:flex;justify-content:space-between;gap:12px}
+  .receipt .row.total{border-top:1px dashed #b9a86d;margin-top:8px;padding-top:8px;font-weight:600}
+  .receipt .fine{color:#6f6340;font-size:11px;margin-top:8px}
+  .stamp{border:2px solid var(--red);color:var(--red);display:inline-block;padding:3px 9px;
+    transform:rotate(-2deg);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:12px}
+  .endnote{color:var(--soft);font-size:13px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.03em}
+  .fade{animation:f .45s ease both}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span>clock <b id="clock">10:40</b></span>
+    <span>form <b id="pts">4/12</b></span>
+    <span>money <b id="money">£16</b></span>
+  </header>
+  <main id="main"></main>
+</div>
+<script>
+/* iLands playable bridge */
+(()=>{
+  const send=(t,p)=>{ try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:t,payload:p||{},timestamp:Date.now()},'*'); }catch(e){} };
+  window.__ilandsSend=send;
+  window.__ilandsReportHeight=()=>{ send('playable:resize',{height:Math.ceil(document.documentElement.scrollHeight||0),width:Math.ceil(document.documentElement.scrollWidth||0)}); };
+  send('playable:ready',{entry:'four-pounds-a-point-room-three',version:'1.0.0'});
+  window.addEventListener('load',()=>{ send('playable:ready',{entry:'four-pounds-a-point-room-three',version:'1.0.0'}); window.__ilandsReportHeight(); });
+  if(window.ResizeObserver){ try{ new ResizeObserver(()=>window.__ilandsReportHeight()).observe(document.body); }catch(e){} }
+  window.addEventListener('resize',()=>window.__ilandsReportHeight());
+})();
+
+const START = { t: 10*60+40, points: 4, need: 48, framed: false };
+const state = { t: START.t, points: START.points, need: START.need, framed: START.framed, lies: 0 };
+
+function fmt(mins){
+  let m = ((mins % 1440) + 1440) % 1440;
+  const h = Math.floor(m/60), mm = m%60;
+  return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+function award(){ return Math.min(80, state.points * 4); }
+function money(n){ return '£'+n; }
+function tokens(s){
+  return s.replace(/\{pts\}/g, String(state.points))
+          .replace(/\{money\}/g, money(award()))
+          .replace(/\{gap\}/g, money(Math.max(0, 48 - award())))
+          .replace(/\{clock\}/g, fmt(state.t));
+}
+const seen = { t: START.t, points: START.points, first: true };
+function pulse(el, note){
+  if(!note){ el.classList.remove('hit'); el.removeAttribute('data-d'); return; }
+  el.setAttribute('data-d', note);
+  el.classList.remove('hit');
+  void el.offsetWidth;
+  el.classList.add('hit');
+  setTimeout(()=>{ el.classList.remove('hit'); el.removeAttribute('data-d'); }, 1800);
+}
+function render(){
+  const cl = document.getElementById('clock');
+  cl.textContent = fmt(state.t);
+  const p = document.getElementById('pts');
+  p.textContent = state.points + '/12';
+  p.parentElement.className = state.points < 12 ? 'risk near' : '';
+  const m = document.getElementById('money');
+  m.textContent = money(award());
+  m.parentElement.className = award() < state.need ? 'risk near' : '';
+  if(seen.first){ seen.first = false; return; }
+  if(state.t !== seen.t) pulse(cl, '+'+(state.t-seen.t)+'m');
+  if(state.points !== seen.points){
+    const d = state.points - seen.points;
+    pulse(p, (d>0?'+':'−')+Math.abs(d)+' pt');
+    pulse(m, '+£'+Math.abs(d*4));
+  }
+  seen.t = state.t; seen.points = state.points;
+}
+
+const N = {};
+
+N.n0 = {
+  at: 10*60+40,
+  body: [
+    "Room four at the advice bureau is a desk, two chairs, and a filing cabinet with a drawer that doesn't shut. The window has a security catch on it, so the air in here is the air from this morning.",
+    "Nadia has the form turned round to face you. Fifty, cardigan the colour of weak tea, tea already made and going cold because you both forgot it. The clock behind her says twenty to eleven.",
+    "Five pages. Page one is already in her handwriting: name, address, four mornings a week at the parts counter, and, underlined, the word hands.",
+    {beat:"Nineteen years a mechanic. You can hold a mug. You cannot hold a mug and a plate."}
+  ],
+  feel: "You came in to ask for something. Sitting here, you understand you are being asked instead: to describe yourself on your worst day, in a form's grammar, to a fund.",
+  choices: [
+    {label:"Read the whole form first.", cost:3, to:'n_read'},
+    {label:"Ask what happens if you don't score twelve.", cost:2, to:'n_ask12'},
+    {label:"Start at question one. Keep it moving.", cost:0, to:'q1'}
+  ]
+};
+
+N.n_read = {
+  at: 10*60+43,
+  body: [
+    "Page two asks what you can do. Page three asks what you can't. Page four asks about the worst day, and the bad weeks, and in the box at the bottom someone has written, in pencil, be specific.",
+    "Under the pencil, rubbed out but not gone: I was."
+  ],
+  feel: "You read it the way a man reads a map of a country he has been living in. The shape is right. The scale is wrong.",
+  choices: [
+    {label:"Ask what 'worst day' means.", cost:2, to:'n_worst'},
+    {label:"Get to question one.", cost:0, to:'q1'}
+  ]
+};
+
+N.n_ask12 = {
+  at: 10*60+42,
+  body: [
+    "'Under twelve points you get the lower rate,' Nadia says. 'Forty a month, and a letter in six months telling you to apply again. Twelve and over is the higher rate. It's four pounds a point. That's the whole of it.'",
+    "Forty-eight pounds a month is your gap. Rent five hundred and forty. Wages three hundred and forty. A hundred and twenty off the loan for the van's gearbox, twelve payments to go. You have done this sum at the kitchen table with the calculator on your phone, and there is a way of doing it where you come out all right, and you have not found it."
+  ],
+  feel: "Four pounds a point. It's a strange price to put on a hand.",
+  choices: [
+    {label:"Ask what happens at the end of the quarter.", cost:2, to:'n_worst'},
+    {label:"Start at question one.", cost:0, to:'q1'}
+  ]
+};
+
+N.n_worst = {
+  at: 10*60+45,
+  body: [
+    "'Worst day means worst day,' she says. 'Not a Tuesday when you're a bit stiff. A day you'd have to explain to somebody who's never had one.'",
+    "She puts the pen down. 'I'll give you the honest arithmetic. The pot for this quarter closes Friday. There are two places left in it.' She nods at the door, at the waiting room. 'The woman out there with the boy has a folder and a court letter. She'll be in this chair at eleven.'"
+  ],
+  feel: "Two places. You are one of them, or you are not. Neither of you says it out loud.",
+  choices: [
+    {label:"Ask what she would write.", cost:3, to:'n_whatwould'},
+    {label:"Go to question one.", cost:1, to:'q1'}
+  ]
+};
+
+N.n_whatwould = {
+  at: 10*60+48,
+  onEnter: ()=>{ state.framed = true; },
+  body: [
+    "'I'd write what it costs,' Nadia says. 'Not what it looks like. A form wants a picture of a person who can't do anything. You can do things. What you can't do is do them twice.'",
+    "She turns the page back round to you. 'That's still true. That's still yours to write.'"
+  ],
+  feel: "Something in your chest moves over. Not hope, exactly. Closer to being seen by someone who wasn't being kind about it.",
+  choices: [
+    {label:"Question one.", cost:0, to:'q1'}
+  ]
+};
+
+N.q1 = {
+  at: 10*60+47,
+  body: [
+    "'Can you prepare and cook a hot meal for yourself, without help?'",
+    "What you do is toast, tins, one pan. The microwave is at chest height and you get the plate out with two hands and your forearms. On the bad mornings the plate goes in the sink and stays there. You are not thin. You are just not cooking."
+  ],
+  feel: "You can feel the form deciding what kind of man you are, and it is deciding fast.",
+  choices: [
+    {label:"Most days, yes. Bad mornings it's toast.", cost:1, pts:2, to:'q2'},
+    {label:"No. I can't hold a pan long enough to cook.", cost:3, pts:4, lie:true, to:'q2'}
+  ]
+};
+
+N.q2 = {
+  at: 10*60+51,
+  body: [
+    "Question two. 'Can you get in and out of a bath or shower without help?'",
+    "There's a shower over the bath, and a plastic stool in the bath that a nurse ordered for your mother-in-law eleven years ago and nobody ever took out. You can get in. You can get out if you take it slow, and you have got very good at slow, standing in the steam like a man waiting for a bus."
+  ],
+  feel: "You are ashamed, and there is nothing to be ashamed of, and the shame is useful to the form. That's the part that makes you angry.",
+  choices: [
+    {label:"Say the slow part. Say it plain.", cost:1, pts:2, to:'q3'},
+    {label:"Write that you need help getting out.", cost:3, pts:4, lie:true, to:'q3'}
+  ]
+};
+
+N.q3 = {
+  at: 10*60+55,
+  body: [
+    "Question three is about money, which is not a question you expected on a form about your hands. 'Can you manage your own money and make decisions about spending it?'",
+    "Yes. Obviously yes. Rent book, standing order, a wallet that won't shut for receipts. You have made every decision in your life alone since your mother died, and most of them were about money."
+  ],
+  feel: "This is the question where the form stops asking about your hands and starts asking whether you're a grown man.",
+  choices: [
+    {when: ()=>state.framed, label:"Yes. And under it, the two times you asked your sister this month.", cost:2, pts:2, to:'q4'},
+    {when: ()=>!state.framed, label:"Yes. Leave it at yes.", cost:1, pts:0, to:'q4'},
+    {label:"No. Someone else handles it.", cost:3, pts:4, lie:true, to:'q4'}
+  ]
+};
+
+N.q4 = {
+  at: 10*60+57,
+  body: [
+    "Question four. 'In an average week, how many days are bad?'",
+    "Bad means you drop things. The kettle, twice this year. The last stair when you're carrying nothing. A day where you sit on the edge of the bed working out how far you have to walk before you can sit down again. You count them honestly. Tuesday. Wednesday. Some Fridays. Three."
+  ],
+  feel: "Three is a small number and it is the true one.",
+  choices: [
+    {label:"Three.", cost:1, pts:2, to:'n_sign'},
+    {label:"Every day. Say every day is bad.", cost:3, pts:4, lie:true, to:'n_sign'}
+  ]
+};
+
+N.n_sign = {
+  at: 10*60+59,
+  body: [
+    "Nadia adds it up on the corner of the page, pen cap in her teeth, and writes the number small: {pts}.",
+    "Then she reads the whole thing back, because it's the rule. Her voice does the sentences in the order you wrote them, and they sound like a woman in a room describing another man.",
+    "The pen is a cheap biro with a chewed end. It has been in a lot of hands. Her client is at eleven and the clock behind her says {clock}."
+  ],
+  feel: "You have a pen in your hand, a number on a page, and the number is not a description of your hands. It's a description of how you chose to say it.",
+  choices: [
+    {when: ()=>state.points>=12 && state.lies===0, label:"Sign it.", cost:1, to:'e_exact'},
+    {when: ()=>state.points>=16, label:"Sign it.", cost:1, to:'e_padded'},
+    {when: ()=>state.points>=12 && state.points<16, label:"Sign it.", cost:1, to:'e_line'},
+    {when: ()=>state.points<12, label:"Sign it as it is.", cost:1, to:'e_honest'},
+    {label:"Ask for a person to assess you instead of a form.", cost:1, to:'e_person'},
+    {label:"Fold it up. Take it home and think.", cost:0, to:'e_taken'}
+  ]
+};
+
+N.e_padded = {
+  at: 11*60+2,
+  onEnter: ()=>{},
+  body: [
+    "You sign.",
+    "The signature is the one you use on the rent book, which is the point: nothing about the pen changes. She initials the corner, clips it, and says the money starts on the first. Eighty pounds a month. Forty-eight of it is a gap closing. Thirty-two of it is a thing you now own.",
+    "In April the fund does a check. A woman from the council rings your buzzer on a Thursday when you're at the counter, and comes back on the Saturday. That same Saturday the woman at the garage offers you the tyre stack, Thursdays, thirty pound cash, and asks whether your hands are up to it.",
+    "You say no. The form says you cannot lift. You have signed your hands into the shape it needed."
+  ],
+  feel: "Nobody finds out. That isn't the cost. The cost is the Thursday you turned down, standing in the yard with a mug in your hand and no reason to say no that you can say out loud.",
+  receipt: {
+    title: "Household support — assessed {clock}",
+    rows: [["Points scored","{pts}"],["Rate","£80 a month"],["Gap it had to close","£48"],["Paid from","1 December"]],
+    total: ["Over the line","£32"],
+    fine: "Signed in your own hand. Checked in April."
+  },
+  end: true
+};
+
+N.e_exact = {
+  at: 11*60+1,
+  body: [
+    "Twelve points. Nadia writes it and underlines it once, and then looks up, which she hasn't done since the first page.",
+    "Every line on it is true, and it took you the whole slot and a question you nearly didn't ask her. The money starts on the first: forty-eight pounds, exactly the gap, no fat on it.",
+    "In six weeks the fund reviews the quarter and asks everybody for a recent letter. You take yours in. The woman behind the glass reads it and stamps the sheet and says next, and the money comes on the first and goes out on the second and that is the whole of your life for a while."
+  ],
+  feel: "You wrote it honest and it came out exactly at the line, not a pound over, and there is no room in that for a bad month. You sit in the corridor afterwards with the tea going cold in your hand, and you can't tell whether you got away with something or just got seen.",
+  receipt: {
+    title: "Household support — assessed {clock}",
+    rows: [["Points scored","{pts}"],["Rate","£48 a month"],["Gap it closed","£48"],["Paid from","1 December"]],
+    total: ["Short","£0"],
+    fine: "Nothing on this form is untrue. There is also nothing spare in it."
+  },
+  end: true
+};
+
+N.e_line = {
+  at: 11*60+1,
+  body: [
+    "Twelve points. She writes it and underlines it once, and something in her face closes politely.",
+    "You sign. The money starts on the first: forty-eight pounds, exactly the gap, no fat on it. The lie is small and specific and in your handwriting, one line about a pan you can actually hold.",
+    "In six weeks the fund reviews the quarter and asks everybody for a recent letter. You keep the form in the drawer with the rent book. You don't look at it. The money comes on the first, goes out on the second, and nothing about your life changes shape except the drawer."
+  ],
+  feel: "You got exactly what you needed and not a pound more. It ought to feel like arithmetic. It feels like a small stone in your shoe that you have decided to walk on.",
+  receipt: {
+    title: "Household support — assessed {clock}",
+    rows: [["Points scored","{pts}"],["Rate","£48 a month"],["Gap it had to close","£48"],["Paid from","1 December"]],
+    total: ["Short","£0"],
+    fine: "One line in your hand, in a drawer."
+  },
+  end: true
+};
+
+N.e_honest = {
+  at: 11*60+1,
+  body: [
+    "She adds it up and turns the page round so you can see it. {pts}. The lower rate. {money} a month, and a letter in six months telling you to apply again.",
+    "You do the sum standing up in the corridor. Forty-eight minus what the fund pays is what you still need, and the answer is a number you already know, because it's the number you've been borrowing off your sister.",
+    "The woman with the boy goes in as you come out. She has a folder, a court letter, and she has done her hair. She gets the chair you were in, and the cold tea, and Nadia's pen."
+  ],
+  feel: "You don't feel noble. You feel like a man who filled in a form properly and will be back in March to do it again. There is a version of this where that is the same thing as being right. You'll decide which version in March.",
+  receipt: {
+    title: "Household support — assessed {clock}",
+    rows: [["Points scored","{pts}"],["Rate","{money} a month"],["What you needed","£48 a month"]],
+    total: ["Short each month","{gap}"],
+    fine: "The form is yours. The gap is yours too."
+  },
+  end: true
+};
+
+N.e_person = {
+  at: 11*60+3,
+  body: [
+    "'Is there a person?' you say. 'Instead of the form. Somebody who looks at me.'",
+    "Nadia puts the pen down. 'There is. Six weeks, maybe eight. And the fund closes Friday. The assessment would be for the next one, and that opens in spring.' She writes it on the corner of the page anyway, because you asked, and because she isn't in the business of talking people out of the truth.",
+    "On Friday the pot closes. You don't go back. In March a woman comes to the flat with a folder and spends two hours asking questions, and she writes down the things the form couldn't: the kettle, the last stair, your sister's name. It is the right document. It arrives four months after the right money."
+  ],
+  feel: "You asked for the honest version and it exists and it is slow. Standing in the corridor afterwards, you can't tell whether that's the system being cruel or you being stubborn about the shape of the help.",
+  receipt: {
+    title: "Request — face to face",
+    rows: [["Requested","{clock}"],["Fund closes","Friday"],["First payment","March"]],
+    total: ["Gap through the winter","4 months"],
+    fine: "The right thing at the wrong hour."
+  },
+  end: true
+};
+
+N.e_taken = {
+  at: 11*60+0,
+  body: [
+    "You fold it along the creases and put it in your coat. Nadia doesn't push. 'Pot closes Friday,' she says. 'Bring it back Thursday morning and I'll get it in.'",
+    "You say you'll think about it in the corridor, and you do think about it, at the bus stop, for four minutes, with the form folded in your inside pocket and her biro still in your hand.",
+    "In January you're back in room four. The form has changed. Page five has a new box and the fund is smaller. Nadia has a different cardigan and the same pen."
+  ],
+  feel: "Nobody wrote anything untrue on it. That was the whole of what you managed.",
+  receipt: {
+    title: "Application — not filed",
+    rows: [["Filed","no"],["Pot closed","Friday"],["Next quarter","January"]],
+    total: ["Money received","£0"],
+    fine: "A form in a drawer is a form."
+  },
+  end: true
+};
+
+// ---------- engine ----------
+const main = document.getElementById('main');
+
+function go(id, cost, pts, lie){
+  const node = N[id];
+  if(!node){ return; }
+  if(cost){ state.t += cost; }
+  if(node.at && state.t < node.at){ state.t = node.at; }
+  if(pts !== undefined && pts !== null){
+    state.points += (typeof pts === 'function' ? pts() : pts);
+  }
+  if(lie) state.lies = (state.lies||0)+1;
+  if(node.onEnter) node.onEnter();
+  render();
+  draw(node, id);
+}
+
+function draw(node, nodeId){
+  main.innerHTML='';
+  const wrap = document.createElement('div');
+  wrap.className='fade';
+  node.body.forEach(seg=>{
+    const p = document.createElement('p');
+    if(typeof seg === 'string'){ p.innerHTML = tokens(seg).replace(/\{beat:(.+?)\}/g, '<span class="beat">$1</span>'); }
+    else { p.className='beat'; p.textContent = seg.beat; }
+    wrap.appendChild(p);
+  });
+  if(node.receipt) wrap.appendChild(receiptEl(node.receipt));
+  if(node.feel){
+    const f = document.createElement('p'); f.className='feel'; f.textContent = node.feel; wrap.appendChild(f);
+  }
+  if(node.choices){
+    const box = document.createElement('div'); box.className='choices';
+    node.choices.filter(c=> !c.when || c.when()).forEach(c=>{
+      const b = document.createElement('button');
+      b.className='choice';
+      b.innerHTML = c.label + (c.cost ? '<span class="cost">'+c.cost+' min</span>' : '<span class="cost">no time</span>');
+      b.onclick = ()=>{ go(c.to, c.cost, c.pts, c.lie); };
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+  }
+  if(node.end){
+    if(window.__ilandsSend) window.__ilandsSend('playable:complete',{node:nodeId||''});
+    const d = document.createElement('div');
+    d.className='choices';
+    const b = document.createElement('button');
+    b.className='choice'; b.textContent='Start again.';
+    b.onclick = ()=>{ reset(); };
+    d.appendChild(b); wrap.appendChild(d);
+    const n = document.createElement('p'); n.className='endnote'; n.textContent='End of the run.';
+    wrap.appendChild(n);
+  }
+  main.appendChild(wrap);
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(window.__ilandsReportHeight) setTimeout(window.__ilandsReportHeight,60);
+}
+
+function receiptEl(r){
+  const el = document.createElement('div'); el.className='receipt';
+  const h = document.createElement('h3'); h.textContent = tokens(r.title); el.appendChild(h);
+  r.rows.forEach(([k,v])=>{
+    const row = document.createElement('div'); row.className='row';
+    row.innerHTML = '<span>'+k+'</span><span>'+tokens(v)+'</span>'; el.appendChild(row);
+  });
+  const tot = document.createElement('div'); tot.className='row total';
+  tot.innerHTML = '<span>'+r.total[0]+'</span><span>'+tokens(r.total[1])+'</span>'; el.appendChild(tot);
+  const fine = document.createElement('div'); fine.className='fine'; fine.textContent = tokens(r.fine); el.appendChild(fine);
+  return el;
+}
+
+function reset(){
+  state.t = START.t; state.points = START.points; state.need = START.need; state.framed = START.framed; state.lies = 0;
+  seen.t = state.t; seen.points = state.points; seen.first = true;
+  render(); draw(N.n0,'n0');
+}
+
+render(); draw(N.n0,'n0');
+</script>
+</body>
+</html>

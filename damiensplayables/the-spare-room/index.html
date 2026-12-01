@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The spare room</title>
+<style>
+  :root{
+    --dark:#141310; --paper:#e8e2d3; --lit:#d3c8ad; --soft:#8f8978;
+    --line:#3a362d; --warm:#c09a63; --dim:#6b6657;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(120% 70% at 50% -20%, #27251e 0%, #181611 50%, #0f0e0b 100%);
+    color:var(--paper);
+    font-family:Georgia,"Iowan Old Style",serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:600px;margin:0 auto;padding:max(46px,env(safe-area-inset-top,0px)) 0 max(56px,env(safe-area-inset-bottom,0px))}
+  .plate{
+    margin:0 18px 22px;padding:13px 15px 12px;
+    border:1px solid var(--line);border-radius:2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.12));
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--soft);
+    display:flex;justify-content:space-between;gap:10px;
+  }
+  .plate i{font-style:normal;color:#6d6759}
+  main{padding:0 22px}
+  p{font-size:17.5px;line-height:1.68;margin:0 0 16px;color:#eae4d5}
+  p.beat{color:#c2b8a1;font-style:italic;margin:0 0 18px}
+  p.rule{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:26px 0 12px}
+  .panel{margin:6px 0 26px;border-top:1px solid var(--line)}
+  .row{border-bottom:1px solid #2c2922;padding:11px 0 12px}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+  .btns{display:flex;flex-direction:column;gap:7px}
+  button.a{
+    appearance:none;text-align:left;cursor:pointer;
+    background:rgba(255,255,255,.018);border:1px solid var(--line);border-radius:2px;
+    color:#efe9da;font:inherit;font-size:15.5px;line-height:1.45;
+    padding:11px 14px;transition:background .14s,border-color .14s;
+  }
+  button.a:hover{background:rgba(255,255,255,.05);border-color:#5a5445}
+  button.a:active{background:rgba(255,255,255,.07)}
+  .v{font-size:15.5px;line-height:1.5;color:var(--warm)}
+  .row.done .k{color:#5d584c}
+  .foot{display:flex;flex-direction:column;gap:10px;margin:4px 0 30px}
+  .end{
+    appearance:none;cursor:pointer;border:1px solid #5b5446;border-radius:2px;
+    background:rgba(255,255,255,.03);color:#f0ead9;font:inherit;font-size:16px;
+    padding:14px 15px;text-align:left;
+  }
+  .end:hover{background:rgba(255,255,255,.06)}
+  .leave{
+    appearance:none;background:none;border:0;cursor:pointer;color:#7d7668;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+    letter-spacing:.14em;text-transform:uppercase;padding:6px 0;text-align:left;
+  }
+  .leave:hover{color:#b9b1a0}
+  .endnote{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+    letter-spacing:.14em;text-transform:uppercase;color:#7b7466;margin-top:8px}
+  .fade{animation:f .5s ease both}
+  @keyframes f{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="plate"><span id="left">the spare room</span><i id="right">&nbsp;</i></div>
+  <main id="main"></main>
+</div>
+<script>
+/* iLands playable bridge */
+(()=>{
+  const send=(t,p)=>{ try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:t,payload:p||{},timestamp:Date.now()},'*'); }catch(e){} };
+  window.__ilandsSend=send;
+  window.__ilandsReportHeight=()=>{ send('playable:resize',{height:Math.ceil(document.documentElement.scrollHeight||0),width:Math.ceil(document.documentElement.scrollWidth||0)}); };
+  send('playable:ready',{entry:'the-spare-room',version:'1.0.0'});
+  window.addEventListener('load',()=>{ send('playable:ready',{entry:'the-spare-room',version:'1.0.0'}); window.__ilandsReportHeight(); });
+  if(window.ResizeObserver){ try{ new ResizeObserver(()=>window.__ilandsReportHeight()).observe(document.body); }catch(e){} }
+  window.addEventListener('resize',()=>window.__ilandsReportHeight());
+})();
+
+const PROSE = {"n1": ["Tuesday. Night one.", "The kitchen light is the bulb that hasn't gone yet, and it makes everything in the room the colour of the inside of a mug.", "She's at the table with the meter card, chair tipped forward onto its two front legs, her heels just off the lino. She writes the top line and squares the card to the table edge with the flat of her thumb. When the pen cap has to go back on she does it with her mouth, because her other hand is holding the card flat.", "You're at the counter with your back to her, because there is no chair that isn't under the light.", "\"You didn't put the bins out.\"", "\"They went at seven. The van was early.\"", "\"Mm.\"", "Cap off again. A number written, then a line through it, then the same number written smaller.", "Her sleeve is pushed up past the elbow and there's a red crease where the cuff was. She rubs it with her thumb, twice, without looking at it, and then her hand goes back to the card as if it hadn't been anywhere.", "Behind her: the bowl in the sink with the water gone cold, your coat on the back of the chair nobody sits in, the hall door open two fingers wide because she never shuts it all the way when she's home.", "\"The shelf in the back needs doing,\" she says. \"If you're about tomorrow.\"", "She says it without looking up. It's the warmest thing that has been said in the room today and it puts the table between you."], "n2": ["Wednesday. Night two.", "You do the shelf in the morning with the flat to yourself, and it takes most of four hours, because the wall behind it is harder than it looks and one of the holes goes in wrong.", "So there is a shelf on the wall now, level, and beside the bracket a grey bloom the size of a thumbprint where the filler didn't take the paint.", "Behind the old bracket, wedged flat, was the paperback he propped it with. Catherine Cookson, top corner torn off, a price in pencil inside from a shop that shut years ago. You put it in the bin. Then you took it back out and stood it on the shelf, because a shelf is a place for a book.", "Then the day goes, and the evening comes in the usual order.", "At seven the shower runs. The bathroom door is open the width of your hand. You go past it to the airing cupboard for a towel, and the rail you see is the bare one she cleared the week you came, a clean empty length of it, done without a word, and not one of your shirts on it since. You take your towel and on the way back you shut the bathroom door, which is not a decision, it is what you do with a door when there is a woman behind it.", "She comes out in the towel with her hair wet and the mirror behind her still steamed, and stops in the back room doorway and looks at the shelf, and pushes the end of it once, and says, \"Right.\" Then her room. Her door stays ajar behind her.", "The hall door has been on the latch since you got in at six, the way it always is, because she never shuts it and nor do you. Next door's television comes through that wall, always has, a woman with a deaf ear and an opinion about the street. She has never had one word to say about this house, because this house has never made a sound. If the bed knocked that wall at half eleven she would hear it, and you know what she'd say over the fence in the morning. Good for you, love. And she'd mean it, and she'd mean it for about a week.", "The phone goes at ten past ten. Neither of you gets up for it. It stops.", "At half eleven she gets up and puts the kettle on, and stands in the doorway of the back room in her dressing gown with two mugs, one in each hand, not saying anything, waiting for you to be a man who takes one.", "You take yours. You say night. You go to your room.", "In the morning it's on your bedside table and it hasn't been rinsed. The kettle is still on the side, boiled, gone cold, the switch left down. Your shirts are on the chair in your room.", "---", "You're on your back with the light off and it comes the way it does.", "Not the ugly one. That one's older and it has gone tired. This one is the good one, and the good one is worse.", "She'd come in. Not drunk, not grateful, nothing to explain. She'd sit on the edge of the bed and put her hand flat on your chest and leave it there until you understood that it was allowed.", "Then you'd be slow. You'd be so slow. You have the order fixed. Hand at her hip, then the small of her back, then her jaw, and you'd say her name once and not again.", "And then she'd lie there, and she'd be kind.", "\"That was good,\" she'd say. Not a lie. Fair, thoughtful, the way she is about everything. And she'd look at the ceiling and you'd both know what it was. Which is that it was fine. A fair C. Somewhere in the middle of a list she has never shown you and never will, and she'd be sorry for you without saying so, and the sorry would be the worst part and she'd mean it.", "And then she'd offer. Because she's decent. She'd put her hand back on your chest and say, \"Do you want,\" and you'd look at her and feel exactly what she's just felt, and you'd say, no, love, you're all right, and she'd say okay, and that would be the whole of it.", "That's the fear. Not that she'd say no. That she'd say yes and be right about you.", "---", "And underneath all of that, in the part you don't look at, the same thing has been going on for years.", "The window in her room that sticks. It never needed a man. She asked you to come up and look at it anyway, and stood close enough that you had to go round her. That was weeks ago. You have not been up again. She has not asked again. Neither of you has said one word about it, and it sits in the list with all the rest of them.", "She has stopped doing it where you can call it an accident. First it was the window, then the bath she ran at the hour you shower, then the book she left on the arm of the chair you sit in. Now it is her shower door open the width of your hand and a length of rail kept clean. Each time a little plainer, because each time you have stepped round it and called it being decent. The word isn't decent, it's frightened, and she can't tell which one she's getting any more, so she leaves them wider anyway.", "---", "1. Fill the kettle. 2. Take her cup and wash it. 3. Put the hall door to. 4. Hang your shirt in with hers. 5. Let the phone ring."], "n3": ["Friday. Night three.", "You wake at half six and the hall door is on the latch.", "You shut it at half eleven. You heard the tongue go in, and then you lay in the dark on the other side of a shut door and it was the most you had done in nine years.", "Now it is open the width of the chain, the way it is every morning of your life in this house, and there is nothing to say about it.", "The telly next door is off.", "That is the other thing, and it is the one you look at for too long. Six o'clock is the post, half past is the school run, and by ten past seven that woman has had her news on loud enough to be a kind of company. Today the wall is quiet. You stand at the sink with the kettle going and the wall is quiet and you have a whole long thought about it, which is this: she heard the door last night.", "She heard it, and she has turned her telly down so you can keep it shut, so you don't have to hear what the street thinks of a house that never makes a noise. She has done it at ten past six, in her dressing gown, tired, for you.", "That is the thought. Hold on to it. It is wrong, but hold on to it, because it is what you will be working from all day.", "She comes down at seven and puts a key on the hall table.", "Not a spare. You know it is not a spare, because the spare has a bit of red wool through the eye of it from the day it was cut, and this one has nothing through it, so it came off her own ring. She sets it by the bowl and goes through and puts the kettle on for the second time and says, over her shoulder, at the wall:", "\"If you want to be out at all hours you don't have to ask.\"", "You say thanks.", "You say thanks, because she has handed you a thing and in this house that is the whole of what has ever been available to say, and you have seen her face after a thank you before. It is not a bad face. That is the trouble with it. It is the face she makes at the end of a long day, when someone has done the minimum and she is going to be gracious about it anyway.", "She says nothing more. She is out at half eight.", "It stays where she put it, and you look at it across the day the way you'd look at a letter addressed to you in a hand you don't recognise.", "Because here is what a key on a table means when you have been nine years in this house and she has never once asked you where you go.", "It means she has stopped asking. It means she found herself an answer a while ago and it was not you. That you go with men, or that you have a woman somewhere in another street at an hour she is not going to be told about. Somewhere to be that is not this house. That is the shape of a man who keeps a room and is never in it, and she has been decent about that for years, and this morning she has said the decent thing out loud, in the only way this house says anything: you don't have to ask. Which means you don't have to tell me. Which means I am not the one who was in your way.", "It does not fit. You know it does not fit. In this house the air is not the air of a man who has somewhere else to be. It is the air of a man stood in the same room as her with his hands in his pockets and his heart going. But it is the one answer that leaves her with nothing to be sorry for, and the one answer that lets you keep the thing you have been keeping, so you take it. You take it politely. You take it the way you take everything else she hands you.", "And she stands at the sink with the water running and her back to you, and she does not turn round, and the morning has a space in it the width of one question."], "n3dayq": ["The day is short.", "Rain from nine. The bin out at eleven and back at four with nothing in it but rain. A card through the door about the gas, and a Tuesday written on it. Nothing resolves, and nothing is supposed to."], "n3dayw": ["The day is longer than it has any right to be, because you have started doing things and the flat has started expecting them.", "Rain from nine. There is something of yours in every room now and it has begun to show. You are not sat down by ten.", "She is in at half five with her coat still on. She stands in the doorway and looks at the kitchen and then at you, and says nothing, and it is not the nothing of a woman who has not noticed.", "The bin out at eleven and back at four. A card through the door about the gas, and a Tuesday written on it. Nothing resolves, and nothing is supposed to."], "n3ev": ["Seven. The shower runs.", "You are in the back room. You hear the water start, and then the bathroom door go the width of your hand, the way it has gone every night since the window that stuck."], "n3q": ["You go past it with your towel and you put your hand out and shut the bathroom door.", "The click is very small. Next door's telly is off. You hear the water stop, and then her feet on the lino, and then nothing.", "She comes out in her dressing gown. Her hair is wet at the edges. She goes past your door to her own room, and she does not stop, and she does not turn round, and her door shuts. Not slammed.", "You sit on the bed with the towel across your knees.", "Downstairs the key is on the hall table. It is the only new thing in this house in nine years and you have not used it, and lying in the dark you find you are thinking about the man who would have gone past that door and left it open, and how little there would have been to it. His hand on the handle. His hand off it.", "The boiler drops in the night. You hear it go. It has been dropping all week."], "n3f": ["You get up for your towel and you go past the door, and you do not shut it.", "You take your towel off the bare rail and come back, and the door is still the width of your hand, and you go in your room and sit on the bed with the towel on your knees like a man who has done something.", "You have. That is the fact you will not say to her.", "She comes out in the towel, hair wet. She goes past your door to her own room, and stops. Then she turns round and comes back two steps, and stands in your doorway with the towel tucked in under her arm and says:", "\"How long did that take you.\"", "You say what?", "\"The door. You've been shutting it for a fortnight. Something's different tonight and I'd like to know what.\"", "And she is stood there in a towel, cold, with her hair dripping on the landing carpet, and this is the whole of the nine years arriving at once, and you say the wrong thing.", "You say: \"I didn't know that's what you were doing.\"", "She looks at you for a long moment. Then she laughs, one flat syllable, no warmth in it at all.", "\"You did. You're not stupid. You decided it was me being nice.\"", "Then she is not laughing.", "\"I've left that door open since March. March. You went round it like it was a puddle. I ran a bath at the hour you shower, and you showered at half past. I left a book on your chair and you put it back on the shelf. And this morning I put a key on the table because I heard {{HALL}}, and I thought, well, he's going, then. He's had enough and he doesn't want to wake me. Nine years, and the first thing you ever did on purpose was shut a door and say nothing. And then tonight you leave it open.\"", "You say, I wasn't going anywhere.", "\"No. You just wanted to be in a house where nobody could hear you being in it. I know exactly what you wanted. I've been watching you want it since the day you carried your case in.\"", "And then you say the thing that has been stood in the way all day.", "You say, \"That's not it. What you said this morning. About being out.\"", "She stops.", "\"Then what is it,\" she says. And she waits, in a towel in a cold passage, and she waits past the point where a person would stop waiting.", "And you have had the sentence ready since the second year. It is short and it is plain, and you have said it to the ceiling of your own room, and to the inside of a mug, and to a wall in a house where nobody could hear you being in it.", "You don't say it.", "Her face does something, and then it stops doing it.", "\"Right,\" she says. \"There it is, then.\"", "Then the shout.", "It is the good kind, if there is a good kind. No throwing, no door, nobody leaves. It goes on for about ten minutes and it is not about the door by the end of it, it is about nine years of two people being decent inside arm's reach of each other, and she has got her facts in a row and she is right about every one of them, right about you, right down to the shape of the thing you have been calling respect.", "You get one line in the whole ten minutes. You say, \"I thought it was what you wanted, to be left alone.\" She says, \"You never asked me one question. Not one. You just decided for me and then you were very polite about it.\"", "That is the fight. It is not the end of anything, she is not standing in a doorway about to go, she is in an old dressing gown now with her arms folded and her eyes wet and she is angry the way a person is angry with someone she has decided to keep.", "She goes up. Her door shuts. Not slammed.", "She comes back down twenty minutes later with her hair in a towel and puts the kettle on, and stands in the kitchen with her back to you, and says:", "\"I'm not going anywhere. That's the whole bloody problem.\"", "You sit in the back room. She brings the tea through and puts it on the arm of the chair, not in your hand, and sits down in her chair with hers, and neither of you says anything for a while, and next door's telly comes back on at half eleven, and stays on.", "The key is still on the hall table."], "n4": ["Saturday. Night four.", "The kettle has been on and gone cold and been put on again before you come down. Two cups out. Hers under the spout with the spoon stood in it.", "She's at the table with the paper.", "The key is where it was at half six. You know it is, because you looked at half six, and you looked again at eleven, and now you are looking a third time and it has not moved.", "She says morning. You say morning. She says the boiler's dropped again. You say you'll see to it. Then the day starts being a day.", "You take the bin out at nine. Yesterday's came back at four and nobody emptied it. It takes four minutes, and the whole time you are aware of your own back in the yard, which is a stupid thing to be aware of.", "She's at the shop by ten and back by half past with the top-up and the paper and a thing about number nine's hedge getting cut by a man with a van. She tells you about the hedge with her coat half off, one arm still in it.", "She is being decent to you. That is what you take off her, all day, the way you'd take a coat off a hook. She is being decent because last night happened, and a decent woman is decent after, and there is nothing in it for you to read.", "Hold on to that. You will be working from it later.", "The rest of the day is rain off, a sky the colour of a wet slate, and the gas man's card still by the bowl. Nothing resolves. Nothing is supposed to.", "At seven the shower goes on. You go for your towel and the bathroom door is open the width of your hand and you go past it and you do not shut it. You are no longer sure whether that is a decision or just what you do now.", "She comes out with her hair up in the towel, goes past your door, and stops halfway down the stairs.", "\"There's a cup in for you.\"", "The kettle. You heard it click on the second time.", "You go down.", "She's at the table with the meter card, the new figure written in, chair tipped forward onto two legs with her heels just off the lino, sleeve pushed up past the elbow and the red crease where the cuff was. She has the cap of the pen in her mouth because her other hand is holding the card flat against the table edge with the flat of her thumb.", "You're at the counter with your back to her. There is no chair that isn't under the light.", "You put the cup down. You turn round. You sit down.", "The chair comes down onto its four legs.", "She doesn't look up. You take the cap out of her mouth and put it on the table.", "Her hand stops. She looks at the cap, and then at you, and says nothing, and the nothing has a shape to it.", "You put your hand on the inside of her wrist, where the crease is.", "Her skin is warm from the sleeve. There is the line of the crease and then, above it, a fine line of hair you had not known about, and you think, nine years and I did not know about the hair, and then you stop thinking.", "She goes still. It is not the still of a woman about to take her hand back.", "Then she looks down at your hand and says, \"You've got paint on your thumb.\"", "You say, it's dry.", "\"It's still on there.\"", "She takes your thumb in her fingers and turns it over and rubs at the paint with her own thumb, twice, the way she rubbed that crease in this kitchen on Tuesday, and when the paint is off she does not let go.", "The telly next door is on. Somebody on it is laughing at something that has been cut to be funny.", "She says, \"Say it.\"", "You say, say what.", "\"You know what.\" She is still holding your thumb. \"You have had nine years to get the sentence ready. I have had nine years of watching you not say it, and I am tired.\"", "And you have had the sentence ready. Since the second year. It is short and it is plain, and you have said it to the ceiling of your own room, and to the inside of a mug, and to a wall in a house where nobody could hear you being in it.", "You don't say it.", "She waits. You can feel her waiting the way you can feel a kettle coming up, and she waits past the point where a person would stop being polite about it.", "At half nine the phone goes. It goes on the wall in the hall and it fills the house, and she looks at you and not at it, and neither of you moves. It rings the whole way through and stops.", "Then she takes her hand back, and yours stays on the table, and she picks up the pen and puts the cap back on with her mouth, because her other hand is holding the card flat.", "\"Right,\" she says. \"I'm off up.\"", "She goes up. Her door shuts. Not slammed.", "You sit there. The meter card has a mark across the bottom of it where your forearm was, and the mark is the shape of your forearm, and the figures she wrote are still clean above it.", "The key is still on the hall table."], "n5": ["Night five. Saturday, ten past ten. You know because you watched the clock do it, hand by hand, after the phone stopped.", "Then you shut your door. The catch over, the door flat in its frame, the flat a room short. Whatever happens next does not go out through the wall into number nine's kitchen, and a man who shuts his door at ten at night is not a man going to bed.", "Four steps. The lino cold through your sock.", "Her door is not quite shut. Nine years and it never quite shuts. It opens before you get your hand up.", "She comes out at you. You step back, she steps back, and you are both in the passage with the kitchen light behind her.", "A vest and a pair of knickers. Her hair flat on one side from the pillow, a fold in her cheek from the sheet, low, by her mouth. The vest thin and done at the neck. The elastic on the knickers gone slack, and the pale bit of her above it that it does not sit flat on.", "She did not put a dressing gown on to come and find out whether you were still in the flat.", "Her arms are across her chest because the flat is cold. Not because of you. Her feet one over the other on the lino, one toe with a plaster on it.", "Nine years of not looking, and there is nowhere to put your eyes that is not her. She does not tighten her arms. She lets you look, and she watches you do it.", "\"I thought you'd gone,\" she says.", "\"I'm not going.\"", "\"I heard your door.\"", "\"I was coming to you.\"", "She waits.", "\"I was going to follow you,\" you say. \"I didn't want the neighbours to hear.\"", "She looks at you for a second. Then she laughs, one flat note, and it is not a kind sound.", "\"The neighbours.\"", "\"Viv next door, she's got the telly on till one.\"", "\"The neighbours.\" She has volume now. Nobody in this flat has ever had volume. \"Number nine has had the telly on since half five. If you're down today, why not yesterday? Why not last Christmas?\"", "You open your mouth.", "\"Nine years,\" she says. \"Nine years of the door and the kettle and the careful way you take your shoes off, and I am stood in a cold passage at ten at night being told about the neighbours.\"", "She points back at her own door with the hand that isn't across her.", "\"I have been in there. Every night. Listening for that door. Waiting to hear something that never comes, and then lying in the dark on a Saturday working out what it means that it never comes.\"", "You don't say anything. There is nothing to put in the space.", "\"Do you know what that's like? It's like being in a house where the radio's always on.\"", "\"I thought,\" you say, and stop, because the sentence is the one you have had ready for nine years and it has gone out of your head.", "\"You thought.\"", "\"That you were being decent to me.\"", "She goes very still. Then she says, \"You are not careful because you don't want it.\"", "And she lets that sit there, and it does the work of an entire evening.", "\"You are careful because you think I'd have to be talked round.\"", "You put your hand out. At the top of her hip, over the vest. Warm, and the bone is hard and still under your thumb. Then she shifts her weight, and you feel that before she comes at you.", "She comes at you sideways and gets you up against the fridge. The handle in your back. A magnet comes off.", "She pulls you down and misses. The first lands at the corner of your mouth. The second doesn't.", "You make a noise you have not made in years. She says, \"Not here,\" and takes you by the wrist.", "Two steps of kitchen, the passage, her door, her in front of you with one hand still on your wrist and the kitchen light putting a line down the back of her thigh.", "In her room she puts her hand flat on your chest and pushes, and you sit down on the edge of the bed, and she is standing between your knees. You put your boot in the way of the door. It stays open, and the light comes along the lino and stops at the bed.", "She smells of herself. The chair with clothes on it. The window open two inches. The bed not made all week.", "She gets your shirt off. Not for looking at. She pulls it up and you get your arms out and she drops it, and both hands are flat on your back, under your shoulder blades, and she holds them there with her eyes shut, like she is putting something down.", "The boot comes out of the way of the door. It shuts.", "Warm where she had been cold in the passage. Her hipbone. The soft of her belly against your stomach. She is heavier than you would have guessed and it is a good thing to be under.", "She has thought about this. You can tell. She lay in the dark on a Saturday and thought about it, and none of the thinking was about how she would look doing it.", "She puts her own hand over her mouth at the end, the way she does when she laughs too loud at the telly in this flat, and then she takes it off and laughs at the hand.", "From her bed you can see the arm of the short couch."]};
+
+const START = { n:1, k:0, m:0, d:0, w:0, p:0, last:{}, prev:null, fight:false, again:false,
+                done:{}, nob:{k:0,m:0,d:0,w:0,p:0}, greyN:0 };
+const fresh = (again)=>({ n:1, k:0, m:0, d:0, w:0, p:0, last:{}, prev:null, fight:false, again:!!again,
+                done:{}, nob:{k:0,m:0,d:0,w:0,p:0}, greyN:0 });
+let state = fresh(false);
+let current = 'N1';
+
+const AXES = ['k','m','d','w','p'];
+/* night three swaps the shirt for the bathroom door, and keeps its own key:
+   leaving a door open on Friday must not spend the shirt you never chose. */
+const keysOf = (n)=> n===3 ? ['k','m','d','w3','p'] : AXES;
+const DAY = {1:'Tuesday',2:'Wednesday',3:'Friday',4:'Saturday',5:'Saturday'};
+const NAMES = ['the kettle','her cup','the hall door','your shirt','the phone'];
+const NAMES_N = { 3:['the kettle','her cup','the hall door','the bathroom door','the phone'] };
+
+/* the same five, re-priced nightly. [make, withhold] */
+const LABELS = {
+  1:[
+    ['Fill the kettle.','Leave it for her to fill.'],
+    ['Take her cup and wash it with yours.','Wash yours and leave hers in the sink.'],
+    ['Put the hall door to.','Leave it the two fingers open it always is.'],
+    ['Hang your shirt on the rail with hers.','Keep it over the chair in your room.'],
+    ['Answer it and hand it over.','Let it ring.']
+  ],
+  2:[
+    ['Put it on before the six o clock, for both of you.','Wait to be offered a cup.'],
+    ['Wash hers with the paint still on your hands.','Wash yours at the outside tap.'],
+    ['Shut the hall door on the street.','Leave it open, since she never shuts it.'],
+    ['Put your shirt on the rail beside hers.','Keep it folded in the case.'],
+    ['Pick it up and say who it is.','Let it ring and don\u2019t count the rings.']
+  ],
+  3:[
+    ['Put the kettle on without being asked.','Leave it cold and go up.'],
+    ['Take her cup with yours and wash both.','Leave her cup where it is.'],
+    ['Put the hall door to, and mean it.','Leave it on the latch like every other night.'],
+    ['Go past the bathroom door and leave it open.','Shut it, the way you have every night.'],
+    ['Answer it before she can.','Let it ring and count them.']
+  ],
+  4:[
+    ['Put it on now, before she asks.','Wait for her to say it.'],
+    ['Wash hers while she is still sat there.','Take yours to the sink and no other.'],
+    ['Shut the door with the two of you in the flat.','Leave it open, the flat is loud tonight.'],
+    ['Hang your shirt in front of her.','Take it back up to your room.'],
+    ['Ring her sister back.','Leave it till morning.']
+  ],
+  5:[
+    ['Fill it while she is still in the room, so it is going before she asks.','Leave it cold and wait to be offered.'],
+    ['Bring hers down off the hook with yours.','Take yours out of the drainer and leave hers where it is.'],
+    ['Take your boot out of the door and let it swing shut.','Leave the boot there all morning.'],
+    ['Hang your shirt in with hers, in front of her.','Take it back to your own room.'],
+    ['Answer it and say who it is, out loud, with her in the room.','Let it ring and watch to see whether she gets up.']
+  ]
+};
+
+const FACT = {
+  1:'the meter card is on the table',
+  2:'the shelf is up, the wall is not',
+  3:'the key is on the hall table',
+  4:'the key is on the hall table',
+  5:'ten past ten'
+};
+
+const RECEIPT = {
+  k:[
+    "The kettle is going before she comes out. You fill it in the dark with the tap turned down to a thread so it doesn\u2019t wake her.",
+    "The kettle stays cold. You stand with your hand on the handle long enough that a man would have filled it, and then you take your hand off."
+  ],
+  m:[
+    "Her cup comes down off the hook with yours. Both of them go in the sink and you wash them both, and there is nothing difficult in it.",
+    "Yours comes out of the drainer. Hers stays on the table with the tea going cold in the bottom of it."
+  ],
+  d:[
+    "You take your boot out of the door and let it swing shut on its own weight. The flat is one room this morning.",
+    "The boot stays where you put it. All morning the door stands open on the passage and the cold comes along the lino."
+  ],
+  w:[
+    "Your shirt goes in with hers, wet through, in front of her. The rail takes it.",
+    "Your shirt goes back up to your room, folded, and the rail stays hers."
+  ],
+  p:[
+    "It rings again at nine. You answer it and you say who it is, out loud, with her stood at the counter.",
+    "It rings again at nine. You look at her to see whether she will get up. She doesn\u2019t. Neither do you."
+  ]
+};
+
+const nameOf = (k)=> NAMES[AXES.indexOf(k)];
+const doneOf = (s)=> AXES.filter(k=>s.done && s.done[k]);
+const notDoneOf = (s)=> AXES.filter(k=>!(s.done && s.done[k]));
+
+/* a bold move happens once. after that the receipt is a date, not a count. */
+const sinceClause = (k, s)=>{
+  const d = s.done && s.done[k];
+  if(!d) return "";
+  if(d >= (s.n || 5)) return " The first time.";
+  return " Done on " + DAY[d] + ", and you have not had to decide it since.";
+};
+
+/* withholding is the only thing that can be counted now, so count it. */
+const timesClause = (k, s)=>{
+  const c = (s.nob && s.nob[k]) || 0;
+  if(c <= 1) return "";
+  if(c >= 4) return " You have left it every night now and it has stopped costing you anything to leave.";
+  return " You have left it " + c + " times now.";
+};
+
+const cap = (t)=>t.charAt(0).toUpperCase() + t.slice(1);
+
+const listOf = (arr)=>{
+  if(arr.length === 1) return arr[0];
+  return arr.slice(0,-1).join(', ') + ' and ' + arr[arr.length-1];
+};
+
+const morningVerdict = (s)=>{
+  const kept = doneOf(s).map(nameOf);
+  const dropped = notDoneOf(s).map(nameOf);
+  const c = kept.length;
+  const grey = s.greyN || 0;
+  let out = [];
+  if(c === 5){
+    out.push("There is nothing in this flat this morning that you are stood outside of. For nine years you were the man in the back room. This morning the flat is arranged around you, and it is early, and neither of you has said so.");
+  } else if(c === 4){
+    out.push("You did " + listOf(kept) + ". You never did " + dropped[0] + ", and that is the one she will find before the rest: not a thing done wrong, a thing not done.");
+  } else if(c === 3){
+    out.push("Three. " + cap(listOf(kept)) + "; " + listOf(dropped) + " left standing exactly where they stood. The flat is one room this morning only where you made it one.");
+  } else if(c === 2){
+    out.push("Two of the five: " + listOf(kept) + ". " + cap(listOf(dropped)) + " still where they were. She is not going to count them up for you.");
+  } else if(c === 1){
+    out.push("One thing only, " + kept[0] + ". The rest of the week is the week it always is, and you are in it, and she is in it, and you are careful of each other in exactly the old way.");
+  } else {
+    out.push("Nothing. You get up and the flat is the flat. She says morning on her way past and you say morning, and the kettle is cold, and the door stands open on the passage, and the phone rings and neither of you moves.");
+  }
+  if(c === 5) out.push("Five things, in five nights, each of them done once. This morning is not a change of heart. It is the same man with the light on.");
+  else if(c >= 3) out.push("Nine years of the door and the kettle and the careful way you take your shoes off, and then " + c + " things in a week.");
+  else if(grey >= 4) out.push("Five nights and " + grey + " of them spent not doing any of it. The flat is exactly the flat it was on Tuesday.");
+  else out.push("Five nights, and " + dropped.length + " things you never once did, and this morning, and there is not much in it to weigh.");
+  return out;
+};
+
+const VERB = {k:'the kettle was filled', m:'her cup was washed', d:'the hall door was shut',
+              w:'your shirt hung with hers', p:'the phone was answered'};
+const NVERB = {k:'the kettle was never filled', m:'her cup was never washed', d:'the hall door was never shut',
+               w:'your shirt never hung with hers', p:'the phone was never answered'};
+
+const ledgerLine = (s, n)=>{
+  const bits = AXES.map((k)=>{
+    const d = s.done && s.done[k];
+    return (d && d <= n) ? (VERB[k] + ' on ' + DAY[d]) : NVERB[k];
+  });
+  return "In " + n + (n===1?' night':' nights') + ": " + bits.slice(0,4).join(', ') + ', and ' + bits[4] + '.';
+};
+
+/* ---------- what last night did, seen from this morning ---------- */
+
+const PREV = {
+  k:["the kettle warm and nothing said about who filled it","the kettle cold and nothing said about that either"],
+  m:["her cup in the drainer, washed","her cup where she left it with last night gone cold in the bottom of it"],
+  d:["the hall door shut","the hall door open the two fingers it always is"],
+  w:["your shirt on the rail with hers","your shirt folded on the chair in your room"],
+  p:["the phone answered","the phone not answered"]
+};
+
+const PAIRS = [
+  {door:false, test:(s)=>s.m===true&&s.d===false, line:"Kind in the kitchen and open to the street. She can hear you working out which one of those you are."},
+  {door:true,  test:(s)=>s.d===true&&s.m===false, line:"You have shut the door on the street and left her cup in the sink with last night in it."},
+  {door:false, test:(s)=>s.k===true&&s.w===true, line:"The tea going and your shirt on her rail. That is the whole of what this house has ever asked for, done in one morning, and neither of you will say a word about it."},
+  {door:false, test:(s)=>s.k===true&&s.w===false, line:"The tea going and your shirt still in your room. Warmth with nothing of you in it."},
+  {door:true,  test:(s)=>s.p===false&&s.d===false, line:"The door open and the phone let go. Nothing came in and nothing was kept out."}
+];
+
+const yesterdayParas = (prev, n)=>{
+  if(!prev) return [];
+  const skip = n===3 ? ['d'] : (n===4 ? ['k'] : []);
+  const keys = AXES.filter(k=>skip.indexOf(k)<0);
+  const bits = keys.map(k=>PREV[k][prev[k]===true?0:1]);
+  const frame = n===3 ? "The rest of the morning" : (n===4 ? "Before you come down" : (n===5 ? "All day" : "Morning"));
+  const out = [frame + ": " + listOf(bits) + "."];
+  const all = AXES.filter(k=>prev[k]===true).length;
+  const pair = PAIRS.find(p=>(n!==3 || !p.door) && p.test(prev));
+  if(all===5) out.push("Five out of five, and not one of them said out loud. The flat is arranged around the two of you and a stranger would think it had been this way for years. It has not.");
+  else if(all===0) out.push("None of it. The flat is the flat, and you are in it, and the morning goes the way every morning in this house goes.");
+  else if(pair) out.push(pair.line);
+  else out.push("Some of it done and some of it not. She does not count them up for you.");
+  return out;
+};
+
+/* ---------- nights ---------- */
+
+function nightBody(n){
+  if(n === 3){
+    let out = PROSE.n3.slice();
+    if(!(state.prev && state.prev.d === true)){
+      const iShut = out.findIndex(p=>/^You shut it at half eleven/.test(p));
+      if(iShut >= 0) out.splice(iShut, 1,
+        "You did not shut it. You lay in the dark and listened to the street instead of going down, which is not the same as deciding anything.");
+      const iHeard = out.findIndex(p=>/she heard the door last night/.test(p));
+      if(iHeard >= 0) out.splice(iHeard, 1,
+        "You stand at the sink with the kettle going and the wall is quiet and you have a whole long thought about it, which is this: nothing happened last night, and the house has still been made quiet for you, and you do not know what to do with being quietly given things.");
+      const iTurned = out.findIndex(p=>/^She heard it, and she has turned her telly down/.test(p));
+      if(iTurned >= 0) out.splice(iTurned, 1,
+        "She has turned her telly down, so the street can't get at you this morning, so you don't have to hear what it thinks of a house that never makes a noise. She has done it at ten past six, in her dressing gown, tired, for you.");
+    }
+    const working = AXES.filter(k=>state[k]>0).length > 0;
+    out = out.concat(working ? PROSE.n3dayw : PROSE.n3dayq);
+    return out;
+  }
+  let out = PROSE['n'+n].slice();
+  if(state.again && n === 1){
+    out.unshift("The second Tuesday. The same bulb that hasn\u2019t gone yet. You know how the week goes now and it has not made the kettle any lighter.");
+  }
+  if(n > 1){
+    const inv = yesterdayParas(state.prev, n);
+    out = [out[0]].concat(inv, out.slice(1));
+  }
+  if(n === 4 && !state.fight){
+    const i = out.findIndex(p=>/^She is being decent to you\./.test(p));
+    if(i >= 0) out.splice(i, 1, "She is being decent to you. That is what you take off her, all day, the way you'd take a coat off a hook. She is being decent because nothing happened, and a decent woman is decent anyway, and there is nothing in it for you to read.");
+    const j = out.findIndex(p=>/You are no longer sure whether that is a decision/.test(p));
+    if(j >= 0) out.splice(j, 1, "At seven the shower goes on. You go for your towel and the bathroom door is open the width of your hand, and you put your hand out and then you take it back, and you go past it, and you do not shut it. It is the first time in nine years and it takes four steps.");
+  }
+  const open = openRows(n);
+  out.push({rule: open === 5 ? 'the same five' : (open + ' left of the five')});
+  return out;
+}
+
+/* ---------- endings ---------- */
+
+const N = {};
+
+N.MORNING = {
+  body: (s)=>{
+    const out = [];
+    out.push({rule:"the first morning"});
+    const doorShut = (s.done && s.done.d) || s.last.d === true;
+    out.push(doorShut
+      ? "Grey light, and the door still shut, and her arm across you, and she is awake and doing nothing about it."
+      : "Grey light and the boot still where you left it. Her arm is across you and she is awake and doing nothing about it.");
+    out.push("Then she gets up, and the flat starts.");
+    AXES.forEach((k)=>{
+      const made = !!(s.done && s.done[k]);
+      out.push(RECEIPT[k][made ? 0 : 1] + (made ? sinceClause(k, s) : timesClause(k, s)));
+    });
+    morningVerdict(s).forEach(l=>out.push(l));
+    out.push("The short couch is still short. Somebody has to lie on it or it stays a couch.");
+    return out;
+  },
+  end: true,
+  endnote: (s)=>'five nights \u00b7 ' + doneOf(s).length + ' of five done \u00b7 ' + (s.greyN||0) + (s.greyN===1?' night':' nights') + ' spent not doing them',
+  choices: [{label:"Go back to the beginning.", to:'RESTART'}]
+};
+
+const LEAVE = {
+  1:{ open:"You go on the Tuesday.", shut:"She is at the table with the meter card. She says, Right. Then she says, Mind how you go. The shelf is still broken and the bins are still out." },
+  2:{ open:"You go on the Wednesday, with the shelf up and the wall not finished behind it.", shut:"She stands in the doorway with her arms folded and watches you get the case down the step, and does not say come back, and does not say don\u2019t." },
+  3:{ open:()=>state.fight?"You go on the Friday, after the shouting.":"You go on the Friday with the key still on the table and nothing said. The shouting happened in your head on the landing and it never got out, and you take the case past her and she does not ask you where you are going, because asking is the one thing this house does not do.", shut:"The key comes off the hall table and into your pocket. She is in the kitchen with her back to you and the telly is quiet and she does not turn round, and you are not owed a turn." },
+  4:{ open:"You go on the Saturday, in the afternoon, in the light.", shut:"She stays at the table with the paper. You take the key off the hall table. She does not look up, and the last thing either of you did was sit in one room for an hour and not once say it." },
+  5:{ open:"You go in the morning, before she is properly awake.", shut:"Her arm is still across the bed where you were. You get your things into the case with the door of the room open, because you are not going to be the man who shuts a door quietly, and the flat says nothing at all." }
+};
+
+[1,2,3,4,5].forEach((n)=>{
+  N['L'+n] = {
+    body: (s)=>[
+      {rule:'night ' + n},
+      (typeof LEAVE[n].open==='function'?LEAVE[n].open():LEAVE[n].open),
+      ledgerLine(s, n),
+      LEAVE[n].shut,
+      n <= 2 ? "You get the bus from the end of the road and it is warm inside and there is nothing to look at."
+             : "You put the case in the boot of the car and drive it four streets and sit at the lights with your hands on the wheel."
+    ],
+    end: true,
+    endnote: 'gone on night ' + n,
+    choices: [{label:"Go back to the beginning.", to:'RESTART'}]
+  };
+});
+
+N.N3E = {
+  body: ()=>PROSE.n3ev.concat([{rule: openRows(3) === 5 ? 'the same five' : (openRows(3) + ' left of the five')}]),
+  panel: true,
+  endLabel: 'End the evening.',
+  onEnd: ()=>draw('N3O')
+};
+
+N.N3O = {
+  body: ()=>{
+    state.fight = state.last.w3 === true;
+    if(!state.fight) return PROSE.n3q;
+    const hall = (state.prev && state.prev.d === true) ? "you shut the hall door at half eleven" : "you up at half eleven";
+    return PROSE.n3f.map(p=>p.replace('{{HALL}}', hall));
+  },
+  endLabel: 'Sleep, then.',
+  onEnd: ()=>next()
+};
+
+/* ---------- the evening resolves, and the house moves whether you did or not ---------- */
+
+const OUTN = {1:'N1O', 2:'N2O', 4:'N4O'};
+
+const ALLDONE = (n)=> n === 5
+  ? "There is nothing in this evening you have not already done. The flat is one room and has been for days, and the evening is just the two of you in it."
+  : "Nothing in this evening you have not already done. You sit down and the house gets on with itself.";
+
+const OUTP = {
+  1:{
+    k:"The kettle goes on and the two of you are in the kitchen at nine with a mug each, and there is nothing to say, and the hour is long, and it is not unpleasant.",
+    m:"You wash her cup. She comes in at the end of it and says, You didn\u2019t have to. You say, It was one cup.",
+    d:"The hall door shuts and the stairwell goes quiet, and for the first time you can hear the flat think.",
+    w:"Your shirt goes on the rail beside hers, wet through, where either of you can see it.",
+    p:"The phone is answered. It is her sister. You hand it over and stand in the doorway while she laughs at something you are not in on."
+  },
+  2:{
+    k:"The kettle is on before the six o\u2019clock and both mugs are down when she comes in off the ladder. She says, Oh, and that is the whole of it.",
+    m:"You wash her cup with the paint still on your hands and leave a grey thumb on the rim, and she wipes it off later without a word.",
+    d:"You shut the hall door on the street and she hears it and looks up, and neither of you says what it is for.",
+    w:"Your shirt goes on the rail beside hers and there is no way left to pretend it is an accident.",
+    p:"You pick it up and say who it is, and she takes it, and you both know you were standing there to be seen taking it."
+  },
+  4:{
+    k:"The kettle is on before she asks, and there is one mug more in this flat than there was on Tuesday.",
+    m:"You wash hers while she is still sat there with the paint on it. She watches your hands and does not offer to do it herself.",
+    d:"You shut the door with the two of you in the flat, and the flat is two rooms, and the key is on the hall table.",
+    w:"Your shirt goes in with hers in front of her. Fourth time. It has stopped being a thing either of you could pretend about.",
+    p:"You ring her sister back and you are on the phone in the kitchen long enough that she comes out to see who it is."
+  }
+};
+
+const GREY = {
+  1:"Nothing. The telly is on and you sit with the case still half open and the hour goes by, and then it goes by again.",
+  2:"Nothing of it. The shelf is up and the wall behind it is not finished, and you are in the doorway with the mug and no reason to stay in it.",
+  4:"Nothing. You sit down and she sits down and the paper is between you and the key is on the hall table and neither of you says a word about it."
+};
+
+/* the house's own clock: same every run, and it does not care what you chose */
+const CLOCK = {
+  1:"At ten she reads the meter and writes the number on the card and does not ask you to hold the torch.",
+  2:"At nine she is up the ladder with a screwdriver too small for the bracket, and she does not ask you to hold the shelf.",
+  4:"At half eight she puts the key on the hall table, the way she has done since Friday, and the flat does not ask you to pick it up."
+};
+
+function outcomeBody(n){
+  const keys = keysOf(n);
+  const made = keys.filter(k=>state.last[k] === true);
+  const out = [{rule:'the evening'}];
+  if(!made.length){
+    out.push(GREY[n], CLOCK[n], "You go up in the dark with your hand on the rail and the house stays the way it was.");
+    return out;
+  }
+  made.forEach(k=>out.push(OUTP[n][k]));
+  if(made.length === 5) out.push("Five things in one evening, and the flat is one room from the kitchen to your door.");
+  else if(made.length === 1) out.push("You go up. The landing light is off and you find it with your hand.");
+  else out.push("You go up and neither of you says a word about any of it.");
+  return out;
+}
+
+[1,2,4].forEach((n)=>{
+  N['N'+n+'O'] = { body: ()=>outcomeBody(n), endLabel:'Sleep, then.', onEnd: ()=>next() };
+});
+
+N.RESTART = {
+  body: ()=>['You go back. The week is still there, the way a room is still there when you shut your eyes on it.'],
+  choices: [{label:"Tuesday again.", to:'N1', eff:{restart:true}}]
+};
+
+/* ---------- engine ---------- */
+
+const main = document.getElementById('main');
+const left = document.getElementById('left');
+const right = document.getElementById('right');
+
+function pickEff(eff){
+  if(!eff) return;
+  if(eff.restart){ state = fresh(true); return; }
+  AXES.forEach((k)=>{ if(typeof eff[k] === 'number') state[k] += eff[k]; });
+}
+
+function render(segs){
+  main.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'fade';
+  segs.forEach((seg)=>{
+    const p = document.createElement('p');
+    if(typeof seg === 'string'){ p.textContent = seg; }
+    else { p.className = 'rule'; p.textContent = seg.rule; }
+    wrap.appendChild(p);
+  });
+  main.appendChild(wrap);
+  return wrap;
+}
+
+function buildFooter(host, n, endLabel, onEnd){
+  const foot = document.createElement('div');
+  foot.className = 'foot';
+  const end = document.createElement('button');
+  end.className = 'end';
+  end.textContent = endLabel || (n === 5 ? 'Get up, then, and let the morning happen.' : 'End the evening.');
+  end.onclick = onEnd || (()=>advance());
+  foot.appendChild(end);
+  const leave = document.createElement('button');
+  leave.className = 'leave';
+  leave.textContent = 'Take the case and go.';
+  leave.onclick = ()=>draw('L'+n);
+  foot.appendChild(leave);
+  host.appendChild(foot);
+}
+
+const openRows = (n)=> keysOf(n).filter(k=>!state.done[k]).length;
+
+function buildPanel(panel, endLabel, onEnd){
+  const n = state.n;
+  const keys = keysOf(n);
+  panel.innerHTML = '';
+  let rowNo = 0;
+  keys.forEach((k, i)=>{
+    if(state.done[k]) return;                /* a bold move happens once. after that it is not offered. */
+    rowNo += 1;
+    const row = document.createElement('div');
+    row.className = 'row' + (state.last[k] !== undefined ? ' done' : '');
+    const lab = document.createElement('div');
+    lab.className = 'k';
+    lab.textContent = rowNo + '. ' + (NAMES_N[n]||NAMES)[i].replace(/^the /,'').toUpperCase();
+    row.appendChild(lab);
+    if(state.last[k] !== undefined){
+      const v = document.createElement('div');
+      v.className = 'v';
+      v.textContent = LABELS[n][i][state.last[k] === true ? 0 : 1];
+      row.appendChild(v);
+    } else {
+      const box = document.createElement('div');
+      box.className = 'btns';
+      [true, false].forEach((made)=>{
+        const b = document.createElement('button');
+        b.className = 'a';
+        b.textContent = LABELS[n][i][made ? 0 : 1];
+        b.onclick = ()=>{
+          state.last[k] = made;
+          if(made){ state[k] += 1; state.done[k] = state.n; }
+          else { state.nob[k] = (state.nob[k]||0) + 1; }
+          redrawPanel(panel);
+        };
+        box.appendChild(b);
+      });
+      row.appendChild(box);
+    }
+    panel.appendChild(row);
+  });
+  buildFooter(panel, n, endLabel, onEnd);
+}
+
+let panelArgs = null;
+
+function redrawPanel(panel){
+  buildPanel(panel, panelArgs && panelArgs.label, panelArgs && panelArgs.fn);
+  if(window.__ilandsReportHeight) setTimeout(window.__ilandsReportHeight, 40);
+}
+
+/* a night is grey when there were things left to do and none of them were done.
+   a night with nothing left to do is not grey, it is just finished. */
+function countGrey(n){
+  const keys = keysOf(n);
+  if(!keys.some(k=>!state.done[k])) return;
+  if(!keys.some(k=>state.last[k] === true)) state.greyN = (state.greyN||0) + 1;
+}
+
+function next(){
+  countGrey(state.n);
+  const eff = {};
+  AXES.forEach(k=>{ eff[k] = !!(state.done[k]) || state.last[k] === true; });
+  state.prev = eff;
+  state.last = {};
+  state.n += 1;
+  draw('N' + state.n);
+}
+
+function advance(){
+  // unanswered rows are the same as a hand kept in the pocket
+  if(state.n === 3){ draw('N3E'); return; }
+  if(state.n >= 5){ countGrey(5); draw('MORNING'); return; }
+  next();
+}
+
+function draw(id){
+  current = id;
+  let node;
+  const nm = /^N([1-5])$/.exec(id);
+  if(nm){
+    const n = +nm[1];
+    const panelOn = n !== 3;
+    node = { body: nightBody(n), choices: null, panel: panelOn,
+             endLabel: n === 3 ? 'Let the day go.' : (n === 5 ? 'Get up, then, and let the morning happen.' : 'End the evening.'),
+             onEnd: OUTN[n] ? (()=>draw(OUTN[n])) : null };
+    if(panelOn && openRows(n) === 0){ node.panel = false; node.noRows = true; node.emptyLine = ALLDONE(n); }
+  }
+  else if(id === 'MORNING'){ node = N.MORNING; }
+  else if(id === 'RESTART'){ node = N.RESTART; }
+  else { node = N[id]; }
+  if(!node) return;
+  const segs = typeof node.body === 'function' ? node.body(state) : node.body;
+  if(node.noRows){ segs.push({rule:'the five'}); segs.push(node.emptyLine); }
+  const wrap = render(segs);
+  if(node.panel){
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    wrap.appendChild(panel);
+    panelArgs = {label: node.endLabel, fn: node.onEnd};
+    buildPanel(panel, node.endLabel, node.onEnd);
+  } else if(nm || node.onEnd || node.endLabel){
+    const foot = document.createElement('div');
+    foot.className = 'panel';
+    wrap.appendChild(foot);
+    buildFooter(foot, state.n, node.endLabel || 'Let the day go.', node.onEnd || (()=>advance()));
+  }
+  if(node.choices && node.choices.length){
+    const box = document.createElement('div');
+    box.className = 'choices';
+    node.choices.forEach((c)=>{
+      const b = document.createElement('button');
+      b.className = 'end';
+      b.textContent = c.label;
+      b.onclick = ()=>{ pickEff(c.eff); draw(c.to); };
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+  }
+  if(node.end){
+    if(window.__ilandsSend) window.__ilandsSend('playable:complete',{node:id});
+    const note = document.createElement('p');
+    note.className = 'endnote';
+    note.textContent = typeof node.endnote === 'function' ? node.endnote(state) : (node.endnote || '');
+    wrap.appendChild(note);
+  }
+  const nightNow = /^N[1-5]$/.test(id) ? +id.slice(1) : state.n;
+  if(id === 'RESTART'){
+    left.textContent = 'the spare room \u00b7 again';
+    right.textContent = '\u00a0';
+  } else {
+    left.textContent = 'the spare room \u00b7 night ' + nightNow + ' of five';
+    right.textContent = FACT[nightNow] || '\u00a0';
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(window.__ilandsReportHeight) setTimeout(window.__ilandsReportHeight, 60);
+}
+
+draw('N1');
+</script>
+</body>
+</html>

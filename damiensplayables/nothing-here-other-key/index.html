@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nothing Here Is Yours — the other key</title>
+<style>
+  :root{
+    --paper:#e8e3d6; --ink:#1d1c19; --soft:#6b675e; --line:#c9c2b0; --yellow:#efe3b6; --red:#8a2b1f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:Georgia,"Iowan Old Style",serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:640px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+  header{
+    position:sticky;top:0;z-index:5;background:rgba(232,227,214,.94);
+    border-bottom:1px solid var(--line);padding:10px 16px;
+    display:flex;justify-content:space-between;gap:10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    letter-spacing:.04em;color:var(--soft);
+  }
+  header b{color:var(--ink);font-weight:600}
+  header .risk.near{color:var(--red)}
+  main{padding:22px 20px 8px;flex:1}
+  p{font-size:17px;line-height:1.62;margin:0 0 15px}
+  .beat{color:var(--soft);font-style:italic}
+  .feel{color:var(--ink);font-style:italic;border-left:2px solid var(--line);padding-left:12px;margin:4px 0 16px}
+  .choices{margin:6px 0 26px;display:flex;flex-direction:column;gap:9px}
+  button.choice{
+    appearance:none;text-align:left;cursor:pointer;
+    background:transparent;border:1px solid var(--line);border-radius:2px;
+    color:var(--ink);font:inherit;font-size:16px;line-height:1.4;
+    padding:13px 15px;transition:background .12s,border-color .12s;
+  }
+  button.choice:active{background:rgba(29,28,25,.07);border-color:var(--soft)}
+  button.choice .cost{
+    display:block;margin-top:5px;font-family:ui-monospace,Menlo,monospace;
+    font-size:11px;color:var(--soft);letter-spacing:.05em;
+  }
+  .receipt{
+    background:var(--yellow);border:1px solid #d8c98f;padding:16px 16px 12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.75;
+    margin:4px 0 22px;box-shadow:0 1px 0 rgba(0,0,0,.06);
+  }
+  .receipt h3{margin:0 0 4px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+  .receipt .row{display:flex;justify-content:space-between;gap:12px}
+  .receipt .row.total{border-top:1px dashed #b9a86d;margin-top:8px;padding-top:8px;font-weight:600}
+  .receipt .row.add{color:var(--red)}
+  .receipt .fine{color:#6f6340;font-size:11px;margin-top:8px}
+  .endnote{color:var(--soft);font-size:13px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.03em}
+  .sign{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:0 0 14px}
+  .fade{animation:f .45s ease both}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span>clock <b id="clock">16:40</b></span>
+    <span>door <b id="door">unlocked</b></span>
+    <span>cash <b id="cash">£41</b></span>
+  </header>
+  <main id="main"></main>
+</div>
+<script>
+/* iLands playable bridge */
+(()=>{
+  const send=(t,p)=>{ try{ if(window.parent && window.parent!==window) window.parent.postMessage({type:t,payload:p||{},timestamp:Date.now()},'*'); }catch(e){} };
+  window.__ilandsSend=send;
+  window.__ilandsReportHeight=()=>{ send('playable:resize',{height:Math.ceil(document.documentElement.scrollHeight||0),width:Math.ceil(document.documentElement.scrollWidth||0)}); };
+  send('playable:ready',{entry:'the-other-key',version:'1.0.0'});
+  window.addEventListener('load',()=>{ send('playable:ready',{entry:'the-other-key',version:'1.0.0'}); window.__ilandsReportHeight(); });
+  if(window.ResizeObserver){ try{ new ResizeObserver(()=>window.__ilandsReportHeight()).observe(document.body); }catch(e){} }
+  window.addEventListener('resize',()=>window.__ilandsReportHeight());
+})();
+
+const START = { t:16*60+40, cash:41, rent:90, deposit:400, door:'unlocked', cyl:false, asked:false, fixed:false, paid:0 };
+const state = Object.assign({}, START);
+
+function fmt(mins){
+  let m = ((mins % 1440) + 1440) % 1440;
+  const h = Math.floor(m/60), mm = m%60;
+  return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+function doorLabel(){
+  if(state.cyl) return 'hinges';
+  if(state.fixed) return 'shut';
+  return state.door;
+}
+function render(){
+  document.getElementById('clock').textContent = fmt(state.t);
+  const d = document.getElementById('door');
+  d.textContent = doorLabel();
+  d.parentElement.className = (doorLabel()==='shut') ? '' : 'risk near';
+  const c = document.getElementById('cash');
+  c.textContent = '£'+state.cash.toFixed(2).replace('.00','');
+  c.parentElement.className = state.cash < state.rent ? 'risk near' : '';
+}
+
+const N = {};
+
+N.n0 = {
+  sign:'room two — the other key',
+  body:[
+    "The flat has three keys. One is in your pocket, one is in Nadia's bag, and one is in your landlord's kitchen drawer, which he has told you twice, as though it were something in your favour.",
+    "Thursday, he said. For the lock. He said it eleven days ago and it was Thursday then too.",
+    "You have tested the door eleven times since you got in. The key turns. The barrel goes round. The tongue does not come out. Push, and the hall is open to the stairwell, and the stairwell smells of somebody else's cooking.",
+    {beat:"Rent Friday. Ninety pounds. Forty one in your coat. Your shift starts at six. Nadia gets back about seven."}
+  ],
+  feel:"You are standing in the hall with your coat on and the door open behind you. The fear is not burglars. It is how easy this is to leave.",
+  choices:[
+    {label:"Take the lock apart. See what is actually wrong with it.", cost:12, to:'n_door'},
+    {label:"Catch Nadia before her shift.", cost:6, to:'n_nadia'},
+    {label:"Put the one thing you cannot lose in your bag and go.", cost:5, to:'n_bag'},
+    {label:"Shut the door and go. Stop making it a decision.", cost:0, to:'n_leave'}
+  ]
+};
+
+N.n_door = {
+  at:16*60+52,
+  body:[
+    "The cylinder comes out with the tip of a butter knife and the flat of your hand. It comes out easier than it should.",
+    "The cam is worn down to a shoulder. The key turns, the mechanism thinks about it, and the bolt stays where it is. It is not broken in any way you could photograph. It looks like a lock. It performs like a handle.",
+    {beat:"There is a screw missing from the faceplate. Not lost. Never put in."}
+  ],
+  feel:"Relief, briefly, because now it has a cause. Then the ordinary bad feeling underneath: it was built like this, on purpose, by a man who says Thursday.",
+  choices:[
+    {label:"Put it back exactly as it came out. Nobody can tell you touched it.", cost:8, to:'n_intact'},
+    {label:"Phone a locksmith, from your own hall, for your landlord's door.", cost:7, to:'n_lock'},
+    {label:"Put the cylinder in your bag. If it cannot lock, at least it stops pretending.", cost:3, to:'n_cyl'}
+  ]
+};
+
+N.n_intact = {
+  at:17*60+0,
+  body:[
+    "You put it back in the same order, the same way up. The cam sits on its worn shoulder like a tooth on a nerve. Turn the key. The barrel goes round, the tongue stays home, the door gives, and the stairwell light comes in at the top.",
+    "You have not made it worse. That is the whole of the achievement. You have restored the fault to its original condition."
+  ],
+  feel:"Something in you wanted to break it properly, so there would be a thing to point at. You have put the thing back and wiped your hands.",
+  choices:[
+    {label:"Leave, on time, for once.", cost:0, to:'n_leave'}
+  ]
+};
+
+N.n_lock = {
+  at:16*60+59,
+  body:[
+    "Twenty minutes on hold, then a man called Ray who can be there by half six. Eighty five pounds call out, parts on top, and he needs the landlord's say so to change the lock or he will not touch it.",
+    "Eighty five. You have forty one."
+  ],
+  feel:"The number is bigger than your money and he was kind about it, and being priced out by a kind man is worse than being refused.",
+  choices:[
+    {label:"Ask what it costs to make it shut. Not safe. Shut.", cost:4, to:'n_ray'},
+    {label:"Ring the landlord. Hear Thursday again.", cost:5, to:'n_landlord'},
+    {label:"Thank him. Hang up. Go to work.", cost:0, to:'n_leave'}
+  ]
+};
+
+N.n_ray = {
+  at:17*60+3,
+  body:[
+    "Forty five to shim the cam so the bolt throws once. It will hold a shoulder, not a boot, and it will fail again, and he will write that on the invoice because he does not like being called back.",
+    "He can do half six. You would need to be here. Your shift starts at six.",
+    {beat:"Forty five leaves you nothing much until Friday, and Friday wants ninety. Being twenty five minutes late costs about four pounds."}
+  ],
+  feel:"You are doing sums at a stranger on the phone and he is waiting, patiently, and there is no version of this where he is the problem.",
+  choices:[
+    {label:"Say yes. Be late. Have a door that shuts.", cost:3, to:'n_fixed'},
+    {label:"Say no. Take the free thing, which is knowing.", cost:0, to:'n_leave'}
+  ]
+};
+
+N.n_landlord = {
+  at:17*60+4,
+  body:[
+    "He answers on the second ring. He is in a car. He says Thursday before you have finished the sentence, the way a man answers a question he has been asked eleven times.",
+    "You say it does not lock at all. He says it locks, it is the key. You say you have tested it eleven times. He says: then stop testing it.",
+    "He offers nothing. No locksmith. No screw. Then he says: if you want it sooner, pay for it and take it off Friday. And he laughs, because ninety a week has no room in it for laughing."
+  ],
+  feel:"The anger comes late and low, like water finding the low point of a floor. He has handed you a way to fix it, and the way costs the money you were going to give him.",
+  choices:[
+    {label:"Say you will do it. Take it off Friday.", cost:2, to:'n_offrent'},
+    {label:"Hang up while he is still explaining.", cost:1, to:'n_leave'}
+  ]
+};
+
+N.n_offrent = {
+  at:17*60+6,
+  body:[
+    "You say yes. He says good man, and sounds pleased, and that is the worst part of the whole call.",
+    {beat:"Forty five off ninety is forty five. Forty five is more than you have now, and now is before the shift."}
+  ],
+  feel:"You have solved it. You have also agreed out loud to be a man who pays for his landlord's door. He heard you agree.",
+  choices:[
+    {label:"Ring Ray back. Half six.", cost:4, to:'n_fixed'}
+  ]
+};
+
+N.n_nadia = {
+  at:16*60+46,
+  body:[
+    "She is at the door with her coat half on, phone in her teeth, late, as ever.",
+    "You ask if she will be back tonight. She says seven, probably. Unless Dan. She says it lightly, the way a thing is said when it is not the other person's business.",
+    "Nadia has never once brought up the lock. You have never once brought it up either. There is a version of this that is four seconds long, and you have both been avoiding it for eleven days."
+  ],
+  feel:"She is not the problem and she is standing in the way of the problem. If you say it now she will hear blame, because there is nobody else in the hall to hear it.",
+  choices:[
+    {label:"Ask her to go halves on a new lock. Thirty each.", cost:4, to:'n_halves'},
+    {label:"Ask her to be home at seven. Actually home. Mean it.", cost:3, to:'n_promise'},
+    {label:"Let her go. She is late.", cost:0, to:'n_leave'}
+  ]
+};
+
+N.n_halves = {
+  at:16*60+50,
+  body:[
+    "She does the thing with her mouth. Says she has not got thirty. You both know she has, and it is not about the money, it is about the money being hers.",
+    "She says: ask him again. You say: I have asked him. She says: ask him again. Then the bus.",
+    {beat:"You now have a housemate who will not pay and she has a lodger who will not ask properly. You are both right. She is on the bus."}
+  ],
+  feel:"You spent the asking and bought nothing with it. The hall is exactly as it was, except now there is a thing in it.",
+  choices:[
+    {label:"Go to work.", cost:0, to:'n_leave'}
+  ]
+};
+
+N.n_promise = {
+  at:16*60+49,
+  body:[
+    "She says yes. She says it looking at her phone. You know precisely what that yes is worth and you asked for it anyway.",
+    "She is gone before you can decide whether to say the rest."
+  ],
+  feel:"You have a promise instead of a lock. You know the exchange rate on those.",
+  choices:[
+    {label:"Go to work.", cost:0, to:'n_leave'}
+  ]
+};
+
+N.n_bag = {
+  at:16*60+45,
+  body:[
+    "One bag. Everything you could not replace goes in it. The headphones that were a present. The envelope with the deposit receipt. The small black book you would be embarrassed to explain.",
+    "It weighs less than you expected. That is the part that stays with you on the stairs."
+  ],
+  feel:"Either the flat gets turned over or it does not, and now you are carrying your whole life to a bar for six hours. Both of those are cheaper than being surprised.",
+  choices:[
+    {label:"Out. Lock the door that does not lock.", cost:0, to:'n_leave'}
+  ]
+};
+
+N.n_cyl = {
+  at:16*60+55,
+  body:[
+    "The cylinder goes in your bag. The door now has nothing to turn. It swings on its hinges, and the gap at the top shows the stairwell light, and it will not shut, not even the way it used to.",
+    "You have traded unlocked for obviously open. It is more honest. It is also worse."
+  ],
+  feel:"A door that does not pretend is a kind of relief. You are about to carry the mechanism to work in a bag.",
+  choices:[
+    {label:"Go.", cost:0, to:'n_leave'}
+  ]
+};
+
+N.n_leave = {
+  at:18*60+10,
+  body:[
+    "The bar is loud in the way that is easy. You are good at this. The tips jar makes the right sound.",
+    "Somewhere behind you, in the corner of your head, a small line has been sitting unchanged since a quarter to five:",
+    {beat:"door open."},
+    "Nadia texts at ten past nine. Two words and a picture of a pub table."
+  ],
+  feel:"Six hours of being useful, and it changes nothing about the hall. The relief of the shift is that nobody in here can ask you about it.",
+  next:'n_home'
+};
+
+N.n_home = {
+  at:23*60+15,
+  body:[
+    "Eleven fifteen. The stairwell light is on and the landing smells of the bins.",
+    "The door is as you left it. Open. There is no sign of anything. That is the whole of the evidence: no sign of anything.",
+    "You stand on the mat and look at a room that has been available to the street for six and a half hours."
+  ],
+  feel:"You are doing the thing you did at four o'clock, which is checking, and checking has never once given you an answer that stays.",
+  choices:[
+    {label:"Put a chair under the handle and sleep.", cost:0, to:'n_night'},
+    {label:"Take the door off its hinges with the drill and lean it against the wall. If you cannot have a lock, have a door you can move.", cost:25, to:'n_nodoor'},
+    {label:"Sit in the hall and wait for Nadia.", cost:0, to:'n_wait'}
+  ]
+};
+
+/* ---------- endings ---------- */
+
+N.n_night = {
+  at:3*60+10,
+  body:[
+    "The chair goes under the handle. You know exactly what a chair is worth against a shoulder. You put it there anyway, angled, the way people do.",
+    "At three you are awake, listening to the fridge, and the door is shut and unlocked because it has been shut and unlocked every night for eleven days and you have slept through all of them.",
+    {beat:"Tomorrow the landlord comes, or he does not, and it will be Thursday either way."}
+  ],
+  receipt:{
+    title:"Friday, then",
+    rows:[["Door, 16:45 to 23:15","open"],["Taken","nothing provable"],["Cash","£93.50"],["Rent due Friday","£90"]],
+    total:["Left","£3.50"],
+    fine:"The flat was open six and a half hours and nothing happened. That is not the same as nothing being wrong."
+  },
+  end:true
+};
+
+N.n_nodoor = {
+  at:25*60+0,
+  body:[
+    "Six screws and it comes off the frame in one piece. You carry it into the room and lean it against the wall, and the doorway is a doorway, and the flat is a room you can close with furniture.",
+    "Nadia comes in at one and stops in the doorway and says, what.",
+    "You say: it does not lock, so now it is not a door. She laughs. Then she stops laughing, because you are not laughing, and she goes to bed.",
+    {beat:"In the morning the landlord will come up the stairs and see it and have something to say. You are looking forward to that, actually."}
+  ],
+  receipt:{
+    title:"Removed",
+    rows:[["Door","leaning, hall"],["Screws","6 of 6"],["Cash","£93.50"],["Rent due Friday","£90"]],
+    total:["Left","£3.50"],
+    fine:"Nothing was stolen because there was nothing called a door. There is also no door."
+  },
+  end:true
+};
+
+N.n_wait = {
+  at:25*60+45,
+  body:[
+    "You sit on the stairs with your coat on. The light is on a timer and goes off, and you are a shape in the dark for a while, and then it comes back on because you moved.",
+    "Nadia gets in at one forty. She is not surprised to see you, which is the thing that lands. She says, oh, and then: have you been out here long.",
+    "You say: the door does not lock. She says: I know. And that is the whole conversation, eleven days late, in a stairwell, at a quarter to two, and it takes four seconds."
+  ],
+  receipt:{
+    title:"The conversation",
+    rows:[["Started","01:40"],["Duration","4 seconds"],["Agreed","nothing"],["Cash","£93.50"],["Rent due Friday","£90"]],
+    total:["Left","£3.50"],
+    fine:"It was that easy. It was also, both of you agree, not the conversation. The other one is with him."
+  },
+  end:true
+};
+
+N.n_fixed = {
+  at:18*60+26,
+  body:[
+    "Ray comes at twenty past six with a bag the size of a toolbox and a torch in his teeth. It takes eleven minutes. He shims the cam, tests it, tests it again, and hands you the invoice.",
+    "He says: that will hold till it does not. He says it like a man handing over a fact rather than an apology. Then he says, and get him to do the faceplate, because I am not coming back for a screw.",
+    "Your shift started six minutes ago. You are twenty five minutes late by the time you are behind the bar. The manager looks up, says nothing, and goes back to the till, which is worse than being told."
+  ],
+  receipt:{
+    title:"Invoice, 18:31",
+    rows:[["Call out and shim","£45.00"],["Door","shuts once"],["Missed at work","25 min"],["Cash","£93.50"],["Out of pocket","£49.40"]],
+    total:["Left","£44.10"],
+    fine:"You have a door that shuts and a rent that does not. The lock now works for exactly as long as it works."
+  },
+  end:true
+};
+
+/* ---------- engine ---------- */
+const main = document.getElementById('main');
+
+function go(id, cost){
+  const node = N[id];
+  if(cost){ state.t += cost; }
+  if(node.at){ state.t = node.at; }
+  if(id==='n_fixed'){ state.fixed = true; state.paid = 45; state.cash = START.cash + 52.50 - 49.40; state.door = 'shut'; }
+  if(id==='n_home'){ state.door = state.cyl ? 'hinges' : 'open'; }
+  if(id==='n_leave'){ state.cash = state.cash + 52.50; state.door = state.cyl ? 'hinges' : 'open'; }
+  render();
+  draw(node);
+}
+
+function draw(node){
+  main.innerHTML='';
+  const wrap = document.createElement('div');
+  wrap.className='fade';
+  if(node.sign){
+    const s = document.createElement('p'); s.className='sign'; s.textContent = node.sign; wrap.appendChild(s);
+  }
+  node.body.forEach(seg=>{
+    const p = document.createElement('p');
+    if(typeof seg === 'string'){ p.textContent = seg; }
+    else { p.className='beat'; p.textContent = seg.beat; }
+    wrap.appendChild(p);
+  });
+  if(node.receipt) wrap.appendChild(receiptEl(node.receipt));
+  if(node.feel){
+    const f = document.createElement('p'); f.className='feel'; f.textContent = node.feel; wrap.appendChild(f);
+  }
+  if(node.choices){
+    const box = document.createElement('div'); box.className='choices';
+    node.choices.forEach(c=>{
+      const b = document.createElement('button');
+      b.className='choice';
+      b.innerHTML = c.label + (c.cost ? '<span class="cost">'+c.cost+' min</span>' : '<span class="cost">no time</span>');
+      b.onclick = ()=>{ go(c.to, c.cost); };
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+  }
+  if(node.next){
+    const d = document.createElement('div'); d.className='choices';
+    const b = document.createElement('button');
+    b.className='choice'; b.textContent='Eleven fifteen. Home.';
+    b.onclick = ()=>{ go(node.next, 0); };
+    d.appendChild(b); wrap.appendChild(d);
+  }
+  if(node.end){
+    if(window.__ilandsSend) window.__ilandsSend('playable:complete',{node:node.id||''});
+    const d = document.createElement('div');
+    d.className='choices';
+    const b = document.createElement('button');
+    b.className='choice'; b.textContent='Start again.';
+    b.onclick = ()=>{ reset(); };
+    d.appendChild(b); wrap.appendChild(d);
+    const n = document.createElement('p'); n.className='endnote'; n.textContent='End of the room. Nothing Here Is Yours, no. 2.';
+    wrap.appendChild(n);
+  }
+  main.appendChild(wrap);
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(window.__ilandsReportHeight) setTimeout(window.__ilandsReportHeight,60);
+}
+
+function receiptEl(r){
+  const el = document.createElement('div'); el.className='receipt';
+  const h = document.createElement('h3'); h.textContent = r.title; el.appendChild(h);
+  r.rows.forEach(([k,v])=>{
+    const row = document.createElement('div'); row.className='row' + (k.indexOf('Out of pocket')>=0 ? ' add':'');
+    row.innerHTML = '<span>'+k+'</span><span>'+v+'</span>'; el.appendChild(row);
+  });
+  const tot = document.createElement('div'); tot.className='row total';
+  tot.innerHTML = '<span>'+r.total[0]+'</span><span>'+r.total[1]+'</span>'; el.appendChild(tot);
+  const fine = document.createElement('div'); fine.className='fine'; fine.textContent = r.fine; el.appendChild(fine);
+  return el;
+}
+
+function reset(){
+  Object.assign(state, START);
+  render(); draw(N.n0);
+}
+
+render(); draw(N.n0);
+</script>
+</body>
+</html>

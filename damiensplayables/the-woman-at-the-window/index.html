@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The woman at the window</title>
+<style>
+  :root{--paper:#e7e2d3;--lit:#d3c9ad;--soft:#8f8a7b;--line:#3a3a33}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:radial-gradient(130% 80% at 50% -10%,#23261f 0%,#191b16 46%,#0f110e 100%);color:var(--paper);font-family:Georgia,"Iowan Old Style",serif;-webkit-font-smoothing:antialiased}
+  #app{max-width:600px;margin:0 auto;padding:max(46px,env(safe-area-inset-top,0px)) 0 max(52px,env(safe-area-inset-bottom,0px))}
+  .plate{margin:0 18px 20px;padding:13px 15px 12px;border:1px solid var(--line);border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(0,0,0,.14));font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);display:flex;justify-content:space-between;gap:12px}
+  .plate i{font-style:normal;color:#6b6759}
+  main{padding:0 22px}
+  p{font-size:17.5px;line-height:1.68;margin:0 0 16px;color:#eae4d4}
+  p.object{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.9;letter-spacing:.03em;color:var(--lit);border-left:1px solid #4a4637;padding-left:13px;margin:0 0 15px}
+  .choices{display:flex;flex-direction:column;gap:9px;margin:12px 0 30px}
+  button.choice{appearance:none;text-align:left;cursor:pointer;background:rgba(255,255,255,.018);border:1px solid var(--line);border-radius:2px;color:#eee9da;font:inherit;font-size:16px;line-height:1.45;padding:13px 15px;transition:background .14s,border-color .14s,transform .06s}
+  button.choice:hover{background:rgba(255,255,255,.05);border-color:#59564a}
+  button.choice:active{transform:translateY(1px);background:rgba(255,255,255,.075)}
+  .fade{animation:f .5s ease both}
+  @keyframes f{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .endnote{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#7a7566;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="plate"><span>Hill road, front bedroom</span><i id="tag">lamp on</i></div>
+  <main id="main"></main>
+</div>
+<script>
+(()=>{
+  const send=(t,p)=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:t,payload:p||{},timestamp:Date.now()},'*');}catch(e){}};
+  window.__ilandsSend=send;
+  window.__ilandsReportHeight=()=>{send('playable:resize',{height:Math.ceil(document.documentElement.scrollHeight||0),width:Math.ceil(document.documentElement.scrollWidth||0)});};
+  send('playable:ready',{entry:'the-woman-at-the-window',version:'1.0.0'});
+  window.addEventListener('load',()=>{send('playable:ready',{entry:'the-woman-at-the-window',version:'1.0.0'});window.__ilandsReportHeight();});
+  if(window.ResizeObserver){try{new ResizeObserver(()=>window.__ilandsReportHeight()).observe(document.body);}catch(e){}}
+  window.addEventListener('resize',()=>window.__ilandsReportHeight());
+})();
+
+/* state: lamp on/off, at the glass, sash open, glass smeared, notebook out, tally read, tea, clock, radio, looks 0-5 */
+const START={opened:false,lamp:true,atWindow:false,sash:false,smeared:false,notebook:false,tally:false,tea:false,clock:false,radio:false,looks:0,drawn:false};
+
+/* ---------- prose ---------- */
+const openLines=(s)=>[
+  "The front bedroom is the cold one. The bed in it has not been slept in for a while, and there is a window that looks down the hill road, and that is the whole of the reason you are in it.",
+  "Your tea is from half nine. It has gone from too hot to drink to too cold to want, and you have not put it down, which means you have been standing here holding it for a while now.",
+  "You are not waiting for anybody. You would say that if anyone asked, and you have said it to yourself twice tonight already, and saying it twice is the same as admitting once."
+];
+
+const litWindow=()=>[
+  {object:"glass, at this hour: the room in it, and you in the room."},
+  "With the lamp on, the glass does the thing it always does at night. It shows you the room instead of the road. The bed, the door behind you, and a woman standing at a window with a cup in her hand, and she is lit up like a shop window from the inside.",
+  "Anyone down on the road looking up at this house gets a lit rectangle and a shape in it. They would not know the shape. They would know it was somebody standing still, and standing still at a lit window at this hour is a thing people notice."
+];
+
+const glassFirst=()=>[
+  {object:"the glass, lamp off: the road under it, and the room gone behind you."},
+  "Two things happen at once when the lamp goes off. The room goes out behind you, and the road comes up in the glass, orange and small and further down than you thought.",
+  "You can see better with the light off. That is the first thing. That is the thing people say about it, and it is true, and it is also the reason it is the thing you did first."
+];
+
+const lookText=(n,s)=>{
+  const out=[];
+  if(n===0){
+    out.push({object:"the room, lit: a lamp, a mantel, a dresser, a window."});
+    out.push("The lamp is on because a room with the lamp off at this hour looks like a room with nobody in it, and you are not ready for the house to look like that from the outside. That is the reason you would give.");
+  }
+  if(n>=1){
+    out.push({object:"down on the road: one streetlight, one man, one bag."});
+    out.push("The hill road goes down from the top of the street and there is a lamp post about thirty yards along it, and the light under it is the old orange kind, and it does not quite reach the ground so much as hang over it.");
+    out.push("There is a man under the light. He has a holdall at his feet, not put down as if he has just stopped for a minute, put down flat and settled, the way you put a bag down when you have decided to be somewhere for a while.");
+    out.push("He is not waiting for a bus. The last one went at eleven and turned at the top and you heard it. He is not walking on, because he has been there since you looked out at half nine, and his feet have not moved, only his weight, from one to the other, twice, like a man who is deciding something and keeps not deciding it.");
+  }
+  if(n>=2){
+    out.push({object:"the sash, open a hand's width: the cold, and the road's own noise."});
+    if(s.sash) out.push("The cold comes in over the sill first, along the boards, and gets to your feet before it gets to your face. You had the house warm at nine. You have undone that now, and the radiator under this window is cold because it was never on in this room, and it will not be on tonight.");
+    else out.push("You do not open the sash. You think about it. It would be the sensible thing if you wanted to hear, and you do not want to hear, or you tell yourself you do not.");
+  }
+  if(n>=3){
+    out.push({object:"the glass, wiped in one patch: smeared, and fogging again from your breath."});
+    if(s.smeared) out.push("You have wiped a patch in the glass with your sleeve and it has gone to a smear that the light catches in streaks, and the patch is fogging again already from your own breath, so the man under the light is now seen through a soft place that keeps closing over.");
+    else out.push("The glass is not misted. You have been careful to stand back enough not to mist it, which is its own kind of care, and it is the kind that means you have thought about this before.");
+  }
+  if(n>=4){
+    out.push({object:"the notebook, open at the back: dates down the margin, marks beside them."});
+    if(s.tally) out.push("The back of the notebook has dates down the margin in your own hand, and beside most of them a mark, and beside some of them a second mark, higher up, as if you had thought better of it and gone back.");
+    else out.push("The notebook is under your thumb at the back page but you have not turned it to the light, which means you know what is on it and would rather not have the number in front of you.");
+  }
+  if(n>=5){
+    out.push({object:"nothing new under the light. the same man, the same bag, the same orange."});
+    out.push("You look again and it is the same. He has shifted his weight once more and he has not gone, and the light has not changed, and nothing at all has happened, and the fact that nothing has happened is the thing you have been standing in the cold for.");
+    out.push("You are in the dark on purpose. The room behind you is dark because you made it dark, the tea is on the sill where you put it down when your hand got too cold to hold it without noticing, and your feet have gone past cold into the kind of ache that stops being information.");
+    out.push("He is not going to look up. You know this the way you know the number of the house: not because you checked, but because you have looked enough times to be certain without checking. He is not going to look up, and if he did he would see a dark window on a dark house, and there would be nothing in it to see.");
+    out.push("So there is nothing left to wait for. There is only the standing here and the looking, and they have come apart from the man under the light entirely, and you could do them at an empty road just as well, and you do not stop.");
+  }
+  return out;
+};
+
+const lookLabel=(n)=>["Turn the lamp off and look down the road.","Open the sash a hand's width.","Wipe a patch in the glass with your sleeve.","Go back for the notebook.","Look once more."][n]||null;
+const lookSay=(n)=>[
+  "You put your hand on the switch and turn the lamp off. The room goes dark behind you and the road comes up out of the glass, and the first thing you notice is that you can see better and the second thing is that you are now standing in a dark house at midnight looking at a man.",
+  "You lift the sash a hand's width. The cold comes in and the road comes in after it, and the road is only wind in the wires and somebody's boiler and a car two streets over, and no sound at all from the light.",
+  "You wipe the glass with your sleeve and the patch goes to a smear.",
+  "You go back across the dark room for the notebook and bring it to the window, and you open it at the back where the dates are."
+][n]||"";
+
+const roomText=(s)=>{
+  const out=[];
+  if(!s.tea) out.push({object:"your tea: gone cold in your hand."});
+  if(s.tea) out.push({object:"your tea: on the sill, cold through, a skin on it."});
+  if(s.tea) out.push("You have put it on the sill and forgotten it there, and it has a skin on it now, and the skin moves when the house moves, which is the most movement in this room tonight.");
+  if(s.notebook) out.push({object:"the notebook on the dresser: soft cover, corners gone round from the pocket."});
+  if(s.notebook&&!s.tally) out.push("It is a shopping notebook with a page for each week and it stopped being a shopping notebook sometime in the spring. You could open it at the back. You have not opened it at the back tonight.");
+  if(s.tally) out.push({object:"the notebook at the back page: eleven dates in October, four marks left out."});
+  if(s.tally) out.push("Eleven dates in October and a mark beside each one, and four of them with no mark, and you can remember the four and why you left them out, and you would have said it was three or four times in the whole month. Written down it is nearly every night of the week he was on that road.");
+  if(s.clock) out.push({object:"the clock on the mantel: eleven and a bit, and it has been her job to wind it since March."});
+  if(s.clock) out.push("It is your clock now. You wind it on Sundays and it keeps good time and it is nine minutes ahead, and you have never put it back because being nine minutes ahead is the only thing in this house that is on your side.");
+  if(s.radio) out.push({object:"the radio, turned down: the shipping forecast, and something you have missed the start of."});
+  if(s.radio) out.push("The radio is on so low that it is a texture rather than a voice, and you have missed the start of whatever it was and you are not going to catch the end that would make sense of it. You leave it on. A house with the radio this low in it is a house somebody is in.");
+  return out;
+};
+
+const endCurtain=(s)=>{
+  const out=[];
+  out.push({object:"the curtain, drawn: the road gone, the room's own dark."});
+  if(s.sash) out.push("You have to bring the sash down first, and it goes down with a sound like a door closing in a house you are not in.");
+  if(s.looks===0){
+    out.push("You draw the curtain without looking out at all. That is the whole of it, and it takes less than a minute, and the room is exactly as dark as you wanted it to be.");
+    out.push("You do not know whether he is out there. You gave up knowing in order to keep something else, and you could not tell anyone which of the two is worth more, and that is not because the answer is complicated. It is because you have not decided.");
+  } else if(s.looks<=2){
+    out.push("You draw the curtain while he is still under the light. The room closes over the window and the orange goes off the sill and that is the end of it.");
+    out.push("You will be awake at three and you will not go to the window, and lying awake not going to the window is a different kind of night from the one you were going to have, and you will feel the difference and be pleased and then, later, less pleased.");
+  } else if(s.looks<=4){
+    out.push("You draw the curtain and the room is dark and the dark is yours again, and you go to put the notebook back on the dresser and you put it face down.");
+    if(s.tally) out.push("Face down, so the dates are against the wood, which does nothing to change them and does a great deal to how they feel.");
+    out.push("You have the number now. Not the number of times tonight. The other one. You had it in your hand in the light of the glass and you would rather not have, and you cannot put it back.");
+  } else {
+    out.push("You draw the curtain at last, and the room behind you is dark and the tea is cold and your feet hurt, and none of that matters, and you stand with your hand on the curtain for a moment longer than you need to, as if not looking were a position you had to hold.");
+    out.push("Outside, under the light, the man picks up the holdall and goes up the hill and out of the street, and you are not at the window to see it. That is not the reason it is funny. That is the reason it is not.");
+  }
+  return out;
+};
+
+const endDown=(s)=>{
+  const out=[];
+  out.push({object:"the stairs, the front door, the road going down."});
+  if(s.looks===0){
+    out.push("You go down and out without having looked, and the road is a road at midnight, and the light at the bottom is on and there is nobody under it, and the pavement under the light is dry and empty and no bag.");
+    out.push("So he had gone before you got there, or he had never been there and the whole of the last hour was a thing you made standing in a cold room. Both are possible. You will not be able to tell them apart, and that is not a trick of the story, it is the plain fact of a person who did not look and then went out into the street to find out anyway.");
+  } else if(s.looks<=3){
+    out.push("You go down and out while he is still under the light, and you do not go straight at him, you go along the top of the street first and come to the corner from the other side, the way a person walks who would rather arrive by accident.");
+    out.push("By the time you get to the light there is nobody under it. There is a soft patch of pavement where the bag sat for an hour, if a bag leaves a patch, which it does not. You stand in the orange and you are the only thing in it and the street is exactly as quiet as it was from the window, which means the window was the whole of the difference.");
+  } else {
+    out.push("You go down and out, and by then it is a warm night in your head and a cold one on the street, and you walk to the light with the intention of looking a man in the face and being looked at, and finding out, one way or the other, what the last hour was.");
+    out.push("The light is on and there is a holdall under it and no man. The holdall is zipped and it has a name tape on the handle with two initials on it that you cannot read from the pavement.");
+    out.push("You leave it there. You walk back up the hill with the cold in your coat, and you know two initials you could not read and no other thing, and the house with the dark window in it is waiting at the top of the street, exactly as you left it, not knowing you went.");
+  }
+  return out;
+};
+
+const endMorning=(s)=>{
+  const out=[];
+  out.push({object:"the window, until the streetlight goes off. then the window, with nothing to look at."});
+  out.push("You stay. The light goes off at twenty past one the way it does, and the road goes from orange to a plain grey that you can see the shape of and not the surface of, and the man has been gone since before that without a sound you heard.");
+  if(s.tally) out.push("You have the notebook in your hand. You do not write a mark for tonight, and not writing the mark is the only thing you have done on purpose all evening.");
+  if(s.smeared) out.push("The smear is still on the glass and it has your sleeve in it, in the middle of the patch where you rubbed hardest.");
+  if(s.tea) out.push("The tea on the sill is cold through and has a skin on it and you drink a mouthful of it anyway, standing up, in the dark, and it is exactly as bad as it should be.");
+  out.push("Then it is just a window with a grey road in it and a woman standing at it with her arms folded, and the night has gone past the point of being a night and become a slow grey hour that has nothing in it to look at.");
+  out.push("You do not go to bed. That is the whole of the ending: you could, and there is no reason not to, and you stand there instead until the grey gets lighter and the first boiler starts up somewhere down the hill.");
+  return out;
+};
+
+/* ---------- hub ---------- */
+const hubBody=(s)=>{
+  const out=[];
+  if(s.lamp && !s.atWindow){
+    if(!s.opened) openLines(s).forEach(l=>out.push(l));
+    else out.push({object:"the room, lamp on: the same room, warmer than the window."});
+    if(s.opened && !s.looks) out.push("You have stepped back and the lamp is on again, and the road is still down there, and the window has gone back to showing you the room.");
+    if(s.looks) out.push("You have been at the glass. The lamp is on now, and the outside has gone back to being a thing you cannot see.");
+    roomText(s).forEach(l=>out.push(l));
+  } else if(s.lamp && s.atWindow){
+    litWindow().forEach(l=>out.push(l));
+    if(s.looks) out.push("You are at the glass with the lamp on, which means the glass is a mirror, which means you are not looking at the road. You could put the lamp out. You know exactly what putting the lamp out would be.");
+  } else {
+    if(s.looks===0) glassFirst().forEach(l=>out.push(l));
+    else lookText(s.looks,s).forEach(l=>out.push(l));
+  }
+  return out;
+};
+
+const hubChoices=(s)=>{
+  const c=[];
+  if(s.lamp && !s.atWindow){
+    c.push({label:"Go to the glass.",eff:{atWindow:true,opened:true},say:"You go to the glass. It is the sensible thing and it takes two steps and you do it without deciding to."});
+    if(!s.notebook) c.push({label:"The notebook on the dresser.",eff:{notebook:true},say:"You pick the notebook up."});
+    if(s.notebook && !s.tally) c.push({label:"Open the notebook at the back.",eff:{tally:true},say:"You open it at the back."});
+    if(!s.tea) c.push({label:"The tea you made at half nine.",eff:{tea:true},say:"You pick the cup up and it is cold."});
+    if(!s.clock) c.push({label:"The clock on the mantel.",eff:{clock:true},say:"You look at the clock."});
+    if(!s.radio) c.push({label:"The radio, turned low.",eff:{radio:true},say:"You turn the radio on low."});
+    c.push({label:"Draw the curtain and be done with it.",to:'e_curtain'});
+    c.push({label:"Go down and out.",to:'e_down'});
+  } else if(s.lamp && s.atWindow){
+    c.push({label:"Put the lamp out.",eff:{lamp:false},say:"You put the lamp out. The switch is at the top of the flex and it goes down with a small hard click and the room leaves."});
+    c.push({label:"Step back.",eff:{atWindow:false},say:"You step back. The glass goes back to being a window and you go back to being a woman in a room."});
+  } else {
+    if(s.looks===0) c.push({label:"Look down the road.",eff:{looks:1},say:lookSay(0)});
+    if(s.looks===1) c.push({label:"Open the sash a hand's width.",eff:{sash:true,looks:1},say:lookSay(1)});
+    if(s.looks===2) c.push({label:"Wipe a patch in the glass with your sleeve.",eff:{smeared:true,looks:1},say:lookSay(2)});
+    if(s.looks===3 && !s.notebook) c.push({label:"Go back for the notebook.",eff:{notebook:true,tally:true,looks:1},say:lookSay(3)});
+    if(s.looks===3 && s.notebook) c.push({label:"Turn to the back page in the light of the glass.",eff:{tally:true,looks:1},say:"You turn to the back page and hold it up to the orange."});
+    if(s.looks===4) c.push({label:"Look once more.",eff:{looks:1},say:lookSay(4)});
+    if(s.looks>=5) c.push({label:"Stay at the glass until the light goes off.",to:'e_morning'});
+    c.push({label:"Turn the lamp back on.",eff:{lamp:true,atWindow:false},say:"You put your hand on the switch and the lamp comes on, and the room comes back, and the glass goes back to being a mirror with a woman in it, lit up and standing still."});
+    c.push({label:"Draw the curtain.",to:'e_curtain'});
+    c.push({label:"Go down and out.",to:'e_down'});
+  }
+  return c;
+};
+
+const N={};
+
+N.e_curtain={body:(s)=>endCurtain(s),end:true,endnote:"the curtain is drawn",
+  choices:()=>[{label:"Stand in it again.",to:'HUB',reset:true}]};
+
+N.e_down={body:(s)=>endDown(s),end:true,endnote:"out on the road",
+  choices:()=>[{label:"Go back up.",to:'HUB',keep:true},{label:"Start again.",to:'n_again'}]};
+
+N.e_morning={body:(s)=>endMorning(s),end:true,endnote:"you stayed at the glass",
+  choices:()=>[{label:"Stand in it again.",to:'HUB',reset:true}]};
+
+N.n_again={body:()=>[{object:"a front bedroom. one lamp."}],end:false,choices:()=>[{label:"Stand in it again.",to:'HUB',reset:true}]};
+
+/* ---------- render ---------- */
+let state=Object.assign({},START);
+const main=document.getElementById('main');
+const tag=document.getElementById('tag');
+
+const renderSeg=(seg)=>{const p=document.createElement('p');if(typeof seg==='string'){p.textContent=seg;}else{p.className='object';p.textContent=seg.object;}p.className+=' fade';main.appendChild(p);};
+const renderButtons=(ch)=>{const box=document.createElement('div');box.className='choices';ch.forEach(c=>{const b=document.createElement('button');b.className='choice';b.textContent=c.label;b.onclick=()=>{if(c.reset)state=Object.assign({},START);Object.keys(c.eff||{}).forEach(k=>{const v=c.eff[k];if(v===true)state[k]=true;else if(v===false)state[k]=false;else state[k]=((state[k]===true?1:state[k])||0)+v;});if(state.looks>5)state.looks=5;draw(c.to||'HUB');};box.appendChild(b);});main.appendChild(box);};
+
+const draw=(id)=>{
+  main.innerHTML='';
+  let body,node;
+  if(id==='HUB'){body=hubBody(state);node={choices:hubChoices(state)};}
+  else{node=N[id];body=typeof node.body==='function'?node.body(state):node.body;}
+  body.forEach(renderSeg);
+  if(node.endnote){const e=document.createElement('p');e.className='endnote';e.textContent=node.endnote;main.appendChild(e);}
+  const ch=typeof node.choices==='function'?node.choices(state):node.choices;
+  renderButtons(ch);
+  tag.textContent=state.lamp?(state.atWindow?'lamp on, at the glass':'lamp on'):(state.atWindow?'lamp off, at the glass':'lamp off');
+  window.__ilandsReportHeight&&window.__ilandsReportHeight();
+  window.scrollTo(0,0);
+};
+
+draw('HUB');
+</script>
+</body>
+</html>
