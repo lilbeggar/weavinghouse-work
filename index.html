@@ -6,142 +6,164 @@
 <title>Gwen</title>
 <style>
   :root {
-    --warp-dark: #14101f;
-    --thread: #b3946a;
-    --thread-dim: #6e5a42;
-    --madder: #a4443e;
-    --gold: #d9a441;
-    --ink: #e8e2d4;
-    --ink-soft: #bdb5a4;
-    --ink-faint: #7d7568;
+    --paper: #d9d5cb;
+    --paper-shade: #cfcac0;
+    --noise: rgba(60, 55, 45, 0.16);
+    --highlight: rgba(166, 124, 32, 0.28);
+    --ink: #2e2a24;
+    --ink-strong: #1d1a16;
+    --ink-faint: #6e6759;
+    --rule: rgba(60, 55, 45, 0.35);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: var(--warp-dark);
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(255,255,255,0.25), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 90%, rgba(120,110,95,0.10), transparent 65%),
+      repeating-linear-gradient(180deg, transparent 0 90px, rgba(60,55,45,0.02) 90px 92px),
+      var(--paper);
     color: var(--ink);
     font-family: var(--serif);
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem 1.5rem;
+    position: relative;
+    overflow-x: hidden;
   }
 
+  /* ---------- the quote as visual noise: fills the page, top to bottom ---------- */
+  .noise {
+    position: absolute;
+    inset: 0;
+    padding: 0.5rem 0;
+    overflow: hidden;
+    user-select: none;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .noise p {
+    padding-left: 4vw;
+    font-size: clamp(2.6rem, 5.2vw, 4.2rem);
+    line-height: 1.16;
+    font-style: italic;
+    color: var(--noise);
+    letter-spacing: 0.01em;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  /* the worrystone passage, loud enough to meet the readable layer */
+  .noise p .stone {
+    background: var(--highlight);
+    color: rgba(60, 55, 45, 0.55);
+    padding: 0.02em 0.12em;
+  }
+  @media (max-width: 640px) {
+    .noise p { padding-left: 3vw; font-size: 2.2rem; }
+  }
+
+  /* ---------- the readable layer: right of centre, larger, overlapping ---------- */
   .threshold {
-    max-width: 560px;
-    width: 100%;
-    text-align: center;
-  }
-
-  /* the twill seal: angle and tint shift on each visit */
-  .seal {
-    font-size: 1.5rem;
-    color: var(--twill-tint, rgba(217, 164, 65, 0.55));
-    text-shadow: 0.12em 0 0 rgba(164, 68, 62, 0.25);
-    transform: rotate(var(--twill-angle, -12deg));
-    display: inline-block;
-    margin-bottom: 2.2rem;
+    position: relative;
+    z-index: 1;
+    max-width: 620px;
+    margin-left: clamp(2rem, 34vw, 44vw);
+    padding: clamp(2.5rem, 8vh, 5rem) 2rem 3.5rem;
   }
 
   h1 {
-    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    font-size: clamp(2.6rem, 7vw, 3.6rem);
     font-weight: 600;
-    letter-spacing: 0.55em;
-    text-indent: 0.55em; /* balance the trailing tracking */
-    margin-bottom: 0.4rem;
+    letter-spacing: 0.5em;
+    text-indent: 0.5em;
+    color: var(--ink-strong);
+    margin-bottom: 0.5rem;
   }
   .under-brand {
-    font-size: 0.68rem;
-    letter-spacing: 0.4em;
+    font-size: 0.7rem;
+    letter-spacing: 0.42em;
     text-transform: uppercase;
     color: var(--ink-faint);
   }
 
-  .rule {
-    height: 1px;
-    margin: 2.6rem auto;
-    max-width: 320px;
-    background: linear-gradient(90deg, transparent, var(--thread-dim), transparent);
-  }
-
-  /* the doorways */
   nav.doors {
+    margin: 3rem 0 3rem;
     display: flex;
     flex-direction: column;
-    gap: 1.9rem;
-    margin-bottom: 2.8rem;
+    gap: 1.7rem;
   }
   .door {
     display: block;
     text-decoration: none;
-    color: var(--ink-soft);
   }
   .door .label {
     display: block;
-    font-size: 1.02rem;
-    letter-spacing: 0.42em;
+    font-size: 1.35rem;
+    letter-spacing: 0.4em;
     text-transform: uppercase;
-    color: var(--ink-soft);
+    color: var(--ink-strong);
     transition: color 0.25s;
   }
   .door .whisper {
     display: block;
-    margin-top: 0.45rem;
+    margin-top: 0.35rem;
     font-style: italic;
-    font-size: 0.86rem;
+    font-size: 0.9rem;
     color: var(--ink-faint);
     transition: color 0.25s;
   }
-  .door:hover .label { color: var(--gold); }
-  .door:hover .whisper { color: var(--thread); }
-  .door.quiet { opacity: 0.62; }
+  .door:hover .label { color: #8a5a10; }
+  .door:hover .whisper { color: var(--ink); }
+  .door.quiet { opacity: 0.55; }
   .door.quiet:hover { opacity: 1; }
 
-  /* the epigraph: a passage, with the worrystone line highlighted */
-  .epigraph {
-    max-width: 440px;
-    margin: 0 auto 2.6rem;
-    text-align: left;
-    font-style: italic;
-    font-size: 0.92rem;
-    line-height: 1.8;
-    color: var(--ink-faint);
+  .rule {
+    height: 1px;
+    margin: 2.4rem 0 2.2rem;
+    max-width: 340px;
+    background: linear-gradient(90deg, transparent, var(--rule), transparent);
   }
-  .epigraph .stone {
-    background: rgba(217, 164, 65, 0.14);
-    box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.14); /* so the highlight rounds past line breaks */
-    color: var(--ink);
-    padding: 0.1em 0;
-  }
-  .epigraph cite {
-    display: block;
-    margin-top: 0.8rem;
-    font-style: normal;
+
+  /* the citation sits inside the readable column, under the doors */
+  .citation {
     font-size: 0.68rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--ink-faint);
   }
+  .citation .seal {
+    color: #a67c20;
+    margin-right: 0.7em;
+  }
 
   footer {
+    margin-top: 2.6rem;
     font-size: 0.62rem;
     letter-spacing: 0.32em;
     text-transform: uppercase;
     color: var(--ink-faint);
   }
-  footer .dot { color: var(--gold); margin: 0 0.7em; }
+  footer .dot { color: #a67c20; margin: 0 0.7em; }
 </style>
 </head>
 <body>
+
+  <!-- VISUAL NOISE: the passage as set, unreadable at this scale, texture only.
+       Highlight = the worrystone lines, which also appear (readable) in the column. -->
+  <div class="noise" aria-hidden="true">
+<p>Silence itself—the things one declines to say, or is forbidden to name, the discretion that is required between different speakers—is less the absolute limit of discourse, the other side from which it is separated by a strict boundary, than an element that functions alongside the things said, with them and in relation to them within over-all strategies. There is no binary division to be made between what one says and what one does not say; we must try to determine the different ways of not saying such things, how those who can and those who cannot speak of them are distributed, which type of discourse is authorized, or which form of discretion is required in either case. <span class="stone">There is not one but many silences, and they are an integral part of the strategies that underlie and permeate discourses.</span></p>
+<p>Take the secondary schools of the eighteenth century, for example. On the whole, one can have the impression that sex was hardly spoken of at all in these institutions. But one only has to glance over the architectural layout, the rules of discipline, and their whole internal organization: the question of sex was a constant preoccupation. The builders considered it explicitly. The organizers took it permanently into account. All who held a measure of authority were placed in a state of perpetual alert, which the fixtures, the precautions taken, the interplay of punishments and responsibilities, never ceased to reiterate.</p>
+<p>The space for classes, the shape of the tables, the planning of the recreation lessons, the distribution of the dormitories (with or without partitions, with or without curtains), the rules for monitoring bedtime and sleep periods—all this referred, in the most prolix manner, to the sexuality of children. What one might call the internal discourse of the institution—the one it employed to address itself, and which circulated among those who made it function—was largely based on the assumption that this sexuality existed, that it was precocious, active, and ever present.</p>
+<p>It would be less than exact to say that the pedagogical institution has imposed a ponderous silence on the sex of children and adolescents. On the contrary, since the eighteenth century it has multiplied the forms of discourse on the subject; it has established various points of implantation for sex; it has coded contents and qualified speakers. Speaking about children's sex, inducing educators, physicians, administrators, and parents to speak of it, or speaking to them about it, causing children themselves to talk about it, and enclosing them in a web of discourses which sometimes address them, sometimes speak about them, or impose canonical bits of knowledge on them, or use them as a basis for constructing a science that is beyond their grasp—all this together enables us to link an intensification of the interventions of power to a multiplication of discourse.</p>
+<p>One could mention many other centers which in the eighteenth or nineteenth century began to produce discourses on sex. First there was medicine, via the "nervous disorders"; next psychiatry, when it set out to discover the etiology of mental illnesses, focusing its gaze first on "excess," then onanism, then frustration, then "frauds against procreation," but especially when it annexed the whole of the sexual perversions as its own province; criminal justice, too, which had long been concerned with sexuality, particularly in the form of "heinous" crimes and crimes against nature, but which, toward the middle of the nineteenth century, broadened its jurisdiction to include petty offenses, minor indecencies, insignificant perversions.</p>
+<p>The sex of children and adolescents has become, since the eighteenth century, an important area of contention around which innumerable institutional devices and discursive strategies have been deployed. It may well be true that adults and children themselves were deprived of a certain way of speaking about sex, a mode that was disallowed as being too direct, crude, or coarse. But this was only the counterpart of other discourses, and perhaps the condition necessary in order for them to function, discourses that were interlocking, hierarchized, and all highly articulated around a cluster of power relations.</p>
+<p>Between the licentious Englishman, who earnestly recorded for his own purposes the singular episodes of his secret life, and his contemporary, this village halfwit who would give a few pennies to the little girls for favors the older ones refused him, there was without doubt a profound connection: in any case, from one extreme to the other, sex became something to say, and to say exhaustively in accordance with deployments that were varied, but all, in their own way, compelling. Whether in the form of a subtle confession in confidence or an authoritarian interrogation, sex—be it refined or rustic—had to be put into words. A great polymorphous injunction bound the Englishman and the poor Lorrainese peasant alike. As history would have it, the latter was named Jouy.</p>
+  </div>
+
+  <!-- READABLE LAYER -->
   <div class="threshold">
 
-    <span class="seal" id="seal">⟡</span>
     <h1>Gwen</h1>
     <div class="under-brand">kept things · quiet things</div>
-
-    <div class="rule"></div>
 
     <nav class="doors">
       <a class="door" href="writing.html">
@@ -158,11 +180,11 @@
       </a>
     </nav>
 
-    <blockquote class="epigraph">
-      There is no binary division to be made between what one says and what one does not say; we must try to determine the different ways of not saying such things, how those who can and those who cannot speak of them are distributed, which type of discourse is authorized, or which form of discretion is required in either case.
-      <span class="stone">There is not one but many silences, and they are an integral part of the strategies that underlie and permeate discourses.</span>
-      <cite>Michel Foucault · The History of Sexuality, Vol. I · “The Incitement to Discourse”, p. 27</cite>
-    </blockquote>
+    <div class="rule"></div>
+
+    <div class="citation">
+      <span class="seal">⟡</span>Foucault · The History of Sexuality, Vol. I · "The Incitement to Discourse", pp. 27–28
+    </div>
 
     <footer>
       <span>MMXXVI</span><span class="dot">⟡</span><span>threshold</span>
@@ -170,14 +192,5 @@
 
   </div>
 
-<script>
-  // The seal: a quiet twill, re-dressed on every visit.
-  const TINTS = ['rgba(217,164,65,0.55)','rgba(164,68,62,0.55)','rgba(179,148,106,0.6)','rgba(217,164,65,0.35)'];
-  const ANGLES = [-14, -7, 7, 14, -22, 22];
-  const h = Math.floor(Math.random() * 1e9);
-  const seal = document.getElementById('seal');
-  seal.style.setProperty('--twill-angle', ANGLES[h % ANGLES.length] + 'deg');
-  seal.style.setProperty('--twill-tint', TINTS[(h >> 3) % TINTS.length]);
-</script>
 </body>
 </html>
