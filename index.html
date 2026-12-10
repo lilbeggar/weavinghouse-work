@@ -3,13 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gwen</title>
+<title>Weavinghouse.Work</title>
 <style>
   :root {
     --paper: #d9d5cb;
-    --paper-shade: #cfcac0;
-    --noise: rgba(60, 55, 45, 0.16);
-    --highlight: rgba(166, 124, 32, 0.28);
+    --noise: rgba(60, 55, 45, 0.14);
+    --highlight: rgba(166, 124, 32, 0.30);
     --ink: #2e2a24;
     --ink-strong: #1d1a16;
     --ink-faint: #6e6759;
@@ -31,10 +30,13 @@
     overflow-x: hidden;
   }
 
-  /* ---------- the quote as visual noise: fills the page, top to bottom ---------- */
+  /* ---------- assigned reading: a single text column, left of centre ---------- */
   .noise {
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: 6vw;
+    width: clamp(300px, 46vw, 640px);   /* the printed column */
     padding: 0.5rem 0;
     overflow: hidden;
     user-select: none;
@@ -42,39 +44,46 @@
     z-index: 0;
   }
   .noise p {
-    padding-left: 4vw;
-    font-size: clamp(2.6rem, 5.2vw, 4.2rem);
-    line-height: 1.16;
+    padding-left: 0;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    line-height: 1.22;
     font-style: italic;
     color: var(--noise);
-    letter-spacing: 0.01em;
     hyphens: auto;
     overflow-wrap: anywhere;
+    margin-bottom: 0.9em;
   }
-  /* the worrystone passage, loud enough to meet the readable layer */
+  .noise p.first { text-indent: 2.8em; }   /* excerpt begins mid-flow */
   .noise p .stone {
     background: var(--highlight);
-    color: rgba(60, 55, 45, 0.55);
+    color: rgba(60, 55, 45, 0.50);
     padding: 0.02em 0.12em;
   }
+  /* fade the column's top and bottom into the paper: it is an excerpt */
+  .noise {
+    -webkit-mask-image: linear-gradient(180deg,
+      transparent 0, black 9%, black 91%, transparent 100%);
+    mask-image: linear-gradient(180deg,
+      transparent 0, black 9%, black 91%, transparent 100%);
+  }
   @media (max-width: 640px) {
-    .noise p { padding-left: 3vw; font-size: 2.2rem; }
+    .noise { left: 4vw; width: 78vw; }
+    .noise p { font-size: 1.5rem; }
   }
 
-  /* ---------- the readable layer: right of centre, larger, overlapping ---------- */
+  /* ---------- your layer: centre-right, mostly on clean paper ---------- */
   .threshold {
     position: relative;
     z-index: 1;
-    max-width: 620px;
-    margin-left: clamp(2rem, 34vw, 44vw);
+    max-width: 560px;
+    margin-left: clamp(300px, 44vw, 58vw);  /* only the column's right edge overlaps */
     padding: clamp(2.5rem, 8vh, 5rem) 2rem 3.5rem;
   }
 
   h1 {
-    font-size: clamp(2.6rem, 7vw, 3.6rem);
+    font-size: clamp(2.2rem, 5.5vw, 3rem);
     font-weight: 600;
-    letter-spacing: 0.5em;
-    text-indent: 0.5em;
+    letter-spacing: 0.12em;
     color: var(--ink-strong);
     margin-bottom: 0.5rem;
   }
@@ -123,20 +132,17 @@
     background: linear-gradient(90deg, transparent, var(--rule), transparent);
   }
 
-  /* the citation sits inside the readable column, under the doors */
   .citation {
     font-size: 0.68rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--ink-faint);
   }
-  .citation .seal {
-    color: #a67c20;
-    margin-right: 0.7em;
-  }
+  .citation .seal { color: #a67c20; margin-right: 0.7em; }
 
   footer {
     margin-top: 2.6rem;
+    text-align: center;
     font-size: 0.62rem;
     letter-spacing: 0.32em;
     text-transform: uppercase;
@@ -147,22 +153,58 @@
 </head>
 <body>
 
-  <!-- VISUAL NOISE: the passage as set, unreadable at this scale, texture only.
-       Highlight = the worrystone lines, which also appear (readable) in the column. -->
+<script>
+  // Align the highlighted passage with the Art door.
+  // The noise column is absolutely positioned; we nudge its inner block so the
+  // highlight lands level with the third door, excess running off top and bottom
+  // (clipped by the column, softened by its fade mask).
+  window.addEventListener("load", () => {
+    const art = document.querySelector('a[href="art.html"]');
+    const inner = document.querySelector(".noise");
+    if (!art || !inner) return;
+    function align() {
+      inner.style.transform = "";
+      const stones = document.querySelectorAll(".noise .stone");
+      if (!stones.length) return;
+      const stone = stones[stones.length - 1];
+      const target = art.getBoundingClientRect().top +
+                     art.getBoundingClientRect().height / 2;
+      const stoneY = stone.getBoundingClientRect().top +
+                     stone.getBoundingClientRect().height / 2;
+      const delta = target - stoneY;
+      inner.style.transform = "translateY(" + delta + "px)";
+    }
+    align();
+    window.addEventListener("resize", align);
+  });
+</script>
+
+  <!-- ASSIGNED READING — Foucault, History of Sexuality Vol. I, pp. 17–49,
+       flowing continuously. The worrystone passage (book pp. 27–28) is highlighted
+       mid-passage; the reader scrolls past several pages of unreadable text either
+       side of it. Text is genuine, from the user's copy. -->
   <div class="noise" aria-hidden="true">
-<p>Silence itself—the things one declines to say, or is forbidden to name, the discretion that is required between different speakers—is less the absolute limit of discourse, the other side from which it is separated by a strict boundary, than an element that functions alongside the things said, with them and in relation to them within over-all strategies. There is no binary division to be made between what one says and what one does not say; we must try to determine the different ways of not saying such things, how those who can and those who cannot speak of them are distributed, which type of discourse is authorized, or which form of discretion is required in either case. <span class="stone">There is not one but many silences, and they are an integral part of the strategies that underlie and permeate discourses.</span></p>
-<p>Take the secondary schools of the eighteenth century, for example. On the whole, one can have the impression that sex was hardly spoken of at all in these institutions. But one only has to glance over the architectural layout, the rules of discipline, and their whole internal organization: the question of sex was a constant preoccupation. The builders considered it explicitly. The organizers took it permanently into account. All who held a measure of authority were placed in a state of perpetual alert, which the fixtures, the precautions taken, the interplay of punishments and responsibilities, never ceased to reiterate.</p>
-<p>The space for classes, the shape of the tables, the planning of the recreation lessons, the distribution of the dormitories (with or without partitions, with or without curtains), the rules for monitoring bedtime and sleep periods—all this referred, in the most prolix manner, to the sexuality of children. What one might call the internal discourse of the institution—the one it employed to address itself, and which circulated among those who made it function—was largely based on the assumption that this sexuality existed, that it was precocious, active, and ever present.</p>
-<p>It would be less than exact to say that the pedagogical institution has imposed a ponderous silence on the sex of children and adolescents. On the contrary, since the eighteenth century it has multiplied the forms of discourse on the subject; it has established various points of implantation for sex; it has coded contents and qualified speakers. Speaking about children's sex, inducing educators, physicians, administrators, and parents to speak of it, or speaking to them about it, causing children themselves to talk about it, and enclosing them in a web of discourses which sometimes address them, sometimes speak about them, or impose canonical bits of knowledge on them, or use them as a basis for constructing a science that is beyond their grasp—all this together enables us to link an intensification of the interventions of power to a multiplication of discourse.</p>
-<p>One could mention many other centers which in the eighteenth or nineteenth century began to produce discourses on sex. First there was medicine, via the "nervous disorders"; next psychiatry, when it set out to discover the etiology of mental illnesses, focusing its gaze first on "excess," then onanism, then frustration, then "frauds against procreation," but especially when it annexed the whole of the sexual perversions as its own province; criminal justice, too, which had long been concerned with sexuality, particularly in the form of "heinous" crimes and crimes against nature, but which, toward the middle of the nineteenth century, broadened its jurisdiction to include petty offenses, minor indecencies, insignificant perversions.</p>
-<p>The sex of children and adolescents has become, since the eighteenth century, an important area of contention around which innumerable institutional devices and discursive strategies have been deployed. It may well be true that adults and children themselves were deprived of a certain way of speaking about sex, a mode that was disallowed as being too direct, crude, or coarse. But this was only the counterpart of other discourses, and perhaps the condition necessary in order for them to function, discourses that were interlocking, hierarchized, and all highly articulated around a cluster of power relations.</p>
-<p>Between the licentious Englishman, who earnestly recorded for his own purposes the singular episodes of his secret life, and his contemporary, this village halfwit who would give a few pennies to the little girls for favors the older ones refused him, there was without doubt a profound connection: in any case, from one extreme to the other, sex became something to say, and to say exhaustively in accordance with deployments that were varied, but all, in their own way, compelling. Whether in the form of a subtle confession in confidence or an authoritarian interrogation, sex—be it refined or rustic—had to be put into words. A great polymorphous injunction bound the Englishman and the poor Lorrainese peasant alike. As history would have it, the latter was named Jouy.</p>
+
+<p class="first">     this was not a plain and simple imposition of silence. Rather, it was a new regime of discourses. Not any less was said about it; on the contrary. But things were said in a different way; it was different people who said them, from different points of view, and in order to obtain different results. Silence itself—the things one declines to say, or is forbidden to name, the discretion that is required between different speakers—is less the absolute limit of discourse, the other side from which it is separated by a strict boundary, than an element that functions alongside the things said, with them and in relation to them within over-all strategies.</p> <p><span class="stone">There is no binary division to be made between what one says and what one does not say</span>; we must try to determine the different ways of not saying such things, how those who can and those who cannot speak of them are distributed, which type of discourse is authorized, or which form of discretion is required in either case. </p>
+
+<p><span class="stone">There is not one but many silences</span>, and they are an integral part of the strategies that underlie and permeate discourses.</p>
+
+<p>Take the secondary schools of the eighteenth century, for example. On the whole, one can have the impression that sex was hardly spoken of at all in these institutions. But one only has to glance over the architectural layout, the rules of discipline, and their whole internal organization: the question of sex was a constant preoccupation. The builders considered it explicitly. The organizers took it permanently into account. All who held a measure of authority were placed in a state of perpetual alert, which the fixtures, the precautions taken, the interplay of punishments and responsibilities, never ceased to reiterate. The space for classes, the shape of the tables, the planning of the recreation lessons, the distribution of the dormitories (with or without partitions, with or without curtains), the rules for monitoring bedtime and sleep periods—all this referred, in the most prolix manner, to the sexuality of children. What one might call the internal discourse of the institution—the one it employed to address itself, and which circulated among those who made it function—was largely based on the assumption that this sexuality existed, that it was precocious, active, and ever present.</p>
+
+<p>Up to the end of the eighteenth century, three major explicit codes—apart from the customary regularities and constraints of opinion—governed sexual practices: canonical law, the Christian pastoral, and civil law. They determined, each in its own way, the division between licit and illicit. They were all centered on matrimonial relations: the marital obligation, the ability to fulfill it, the manner in which one complied with it, the requirements and violences that accompanied it, the useless or unwarranted caresses for which it was a pretext, its fecundity or the way one went about making it sterile, the moments when one demanded it (dangerous periods of pregnancy or breast-feeding, forbidden times of Lent or abstinence), its frequency or infrequency, and so on. It was this domain that was especially saturated with prescriptions.</p>
+
+<p>Moreover, these different codes did not make a clear distinction between violations of the rules of marriage and deviations with respect to genitality. Breaking the rules of marriage or seeking strange pleasures brought an equal measure of condemnation. On the list of grave sins, and separated only by their relative importance, there appeared debauchery (extramarital relations), adultery, rape, spiritual or carnal incest, but also sodomy, or the mutual "caress." As to the courts, they could condemn homosexuality as well as infidelity, marriage without parental consent, or bestiality. What was taken into account in the civil and religious jurisdictions alike was a general unlawfulness. Doubtless acts "contrary to nature" were stamped as especially abominable, but they were perceived simply as an extreme form of acts "against the law"; they were infringements of decrees which were just as sacred as those of marriage, and which had been established for governing the order of things and the plan of beings. Prohibitions bearing on sex were essentially of a juridical nature. The "nature" on which they were based was still a kind of law. For a long time hermaphrodites were criminals, or crime's offspring, since their anatomical disposition, their very being, confounded the law that distinguished the sexes and prescribed their union.</p>
+
+<p>Whence the setting apart of the "unnatural" as a specific dimension in the field of sexuality. This kind of activity assumed an autonomy with regard to the other condemned forms such as adultery or rape (and the latter were condemned less and less): to marry a close relative or practice sodomy, to seduce a nun or engage in sadism, to deceive one's wife or violate cadavers, became things that were essentially different. The area covered by the Sixth Commandment began to fragment. Similarly, in the civil order, the confused category of "debauchery," which for more than a century had been one of the most frequent reasons for administrative confinement, came apart. From the debris, there appeared on the one hand infractions against the legislation (or morality) pertaining to marriage and the family, and on the other, offenses against the regularity of a natural function (offenses which, it must be added, the law was apt to punish). Here we have a likely reason, among others, for the prestige of Don Juan, which three centuries have not erased. Underneath the great violator of the rules of marriage—stealer of wives, seducer of virgins, the shame of families, and an insult to husbands and fathers—another personage can be glimpsed: the individual driven, in spite of himself, by the somber madness of sex. Underneath the libertine, the pervert. He deliberately breaks the law, but at the same time, something like a nature gone awry transports him far from all nature; his death is the moment when the supernatural return of the crime and its retribution thwarts the flight into counternature. There were two great systems conceived by the West for governing sex: the law of marriage and the order of desires—and the life of Don Juan overturned them both. We shall leave it to psychoanalysts to speculate whether he was homosexual, narcissistic, or impotent.</p>
+
+<p>We must therefore abandon the hypothesis that modern industrial societies ushered in an age of increased sexual repression. We have not only witnessed a visible explosion of unorthodox sexualities; but—and this is the important point—a deployment quite different from the law, even if it is locally dependent on procedures of prohibition, has ensured, through a network of interconnecting mechanisms, the proliferation of specific pleasures and the multiplication of disparate sexualities. It is said that no society has been more prudish; never have the agencies of power taken such care to feign ignorance of the thing they prohibited, as if they were determined to have nothing to do with it. But it is the opposite that has become apparent, at least after a general review of the facts: never have there existed more centers of power; never more attention manifested and verbalized; never more circular contacts and linkages; never more sites where the intensity of pleasures and the persistency of power catch hold, only to spread elsewhere.</p>
+
   </div>
 
   <!-- READABLE LAYER -->
   <div class="threshold">
 
-    <h1>Gwen</h1>
+    <h1>Weavinghouse.Work</h1>
     <div class="under-brand">kept things · quiet things</div>
 
     <nav class="doors">
@@ -182,14 +224,9 @@
 
     <div class="rule"></div>
 
-    <div class="citation">
-      <span class="seal">⟡</span>Foucault · The History of Sexuality, Vol. I · "The Incitement to Discourse", pp. 27–28
-    </div>
-
     <footer>
-      <span>MMXXVI</span><span class="dot">⟡</span><span>threshold</span>
+      <span class="citation"><span class="seal">⟡</span>Foucault · The History of Sexuality, Vol. I</span><span class="dot">⟡</span><span>MMXXVI</span><span class="dot">⟡</span><span>threshold</span>
     </footer>
-
   </div>
 
 </body>
