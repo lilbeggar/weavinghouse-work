@@ -92,7 +92,7 @@ const indexMarkup = articles.map(a => `
         </div>
         <div class="preview">
           <p>${a.body[0].replace(/<[^>]+>/g, "").slice(0, 160).trim()}…</p>
-          <a class="continue" href="#/article/${a.slug}">Advance the warp →</a>
+          <a class="continue" href="#/article/${a.slug}">Read →</a>
         </div>
       </article>`)
     .join("\n\n");

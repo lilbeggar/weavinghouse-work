@@ -1,4 +1,4 @@
-/* loom.css — The Loom, writing page */
+/* loom-simple.css — The Loom, writing page (simplified variant) */
 :root {
   --warp-dark: #14101f;
   --warp-deep: #1c1530;
@@ -22,31 +22,22 @@ body {
   min-height: 100vh;
 }
 
-/* ---------- Page frame ---------- */
+/* ---------- Page frame ----------
+   One quiet band of warp threads behind everything, no trapezoid overlay. */
 .loom {
   max-width: 1100px;
   margin: 0 auto;
   min-height: 100vh;
-  position: relative;
   background:
     repeating-linear-gradient(90deg,
       transparent 0 34px,
-      rgba(179, 148, 106, 0.10) 34px 36px),
+      rgba(179, 148, 106, 0.08) 34px 36px),
     linear-gradient(180deg, var(--warp-deep), var(--warp-dark) 30%);
 }
-.loom::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, var(--warp-deep), var(--warp-dark) 30%);
-  clip-path: polygon(16% 0, 84% 0, 84% 100%, 16% 100%);
-  opacity: 0.96;
+@media (max-width: 480px) {
+  .loom { background: linear-gradient(180deg, var(--warp-deep), var(--warp-dark) 30%); }
 }
-@media (max-width: 900px) {
-  .loom::before { clip-path: polygon(7% 0, 93% 0, 93% 100%, 7% 100%); }
-}
-.frame { position: relative; z-index: 1; }
+.frame { position: relative; }
 
 /* ---------- Beam header ---------- */
 header.beam {
@@ -80,7 +71,7 @@ nav.heddles a {
 }
 nav.heddles a.active, nav.heddles a:hover { color: var(--gold); }
 
-/* ---------- Selvage ---------- */
+/* ---------- Selvage rule ---------- */
 .selvage {
   max-width: 680px;
   margin: 3.2rem auto 0.2rem;
@@ -101,27 +92,17 @@ nav.heddles a.active, nav.heddles a:hover { color: var(--gold); }
 }
 .selvage::after { background: linear-gradient(90deg, var(--thread-dim), transparent); }
 
-/* ---------- Index: article headers + previews ---------- */
+/* ---------- Index: article headers + previews ----------
+   Plain indigo panels with a single madder rule; the ⟡ shuttle is the motif. */
 article { padding: 1.4rem 2rem 0.6rem; }
 
 .cloth-header {
   max-width: 680px;
   margin: 0 auto;
   padding: 0.9rem 1.2rem;
-  position: relative;
-  background:
-    repeating-linear-gradient(var(--twill-angle, -45deg),
-      transparent 0 10px,
-      var(--twill-tint, rgba(217, 164, 65, 0.07)) 10px 20px),
-    var(--indigo);
-  border-top: 4px solid var(--madder);
-  border-bottom: 4px solid var(--madder);
-  border-image: repeating-linear-gradient(90deg,
-    var(--madder) 0 12px,
-    var(--gold) 12px 14px,
-    var(--madder) 14px 26px,
-    var(--thread) 26px 28px) 4 / 1 0;
-  transition: transform 0.35s ease;
+  background: var(--indigo);
+  border-top: 2px solid var(--madder);
+  border-bottom: 1px solid var(--thread-dim);
 }
 .cloth-header a {
   color: var(--ink);
@@ -173,7 +154,7 @@ article { padding: 1.4rem 2rem 0.6rem; }
 }
 .continue:hover { color: var(--gold); border-color: var(--gold); }
 
-/* ---------- Article page: working area, fully open ---------- */
+/* ---------- Article page ---------- */
 .working-area { max-width: 680px; margin: 0 auto; padding: 0 0.4rem; }
 .working-area-inner { padding: 2rem 0 0.4rem; }
 .working-area p {
@@ -192,19 +173,10 @@ article { padding: 1.4rem 2rem 0.6rem; }
   font-weight: 600;
 }
 .working-area em { color: var(--ink); }
-.weft-note {
-  font-size: 0.92rem;
-  color: var(--ink-faint);
-  border-left: 2px solid var(--thread-dim);
-  padding-left: 1rem;
-}
-.shed {
-  height: 3px;
-  margin: 2rem 0;
-  background: repeating-linear-gradient(90deg,
-    var(--thread-dim) 0 18px, transparent 18px 26px);
-  opacity: 0.5;
-}
+
+/* Single gentle fade when an article loads — no per-paragraph wipe */
+.weave { opacity: 0; }
+.weave.in { opacity: 1; transition: opacity 0.5s ease; }
 
 /* Bottom selvage link on article pages */
 .selvage.back-home {
@@ -217,27 +189,6 @@ article { padding: 1.4rem 2rem 0.6rem; }
   transition: color 0.2s;
 }
 .selvage.back-home a:hover { color: var(--gold); }
-
-/* Alternating shuttle: even picks enter from the left, odd from the right */
-.weave .pick {
-  opacity: 0;
-  clip-path: inset(0 0 0 100%);       /* wiped from the left edge */
-  transform: translateX(16px);
-}
-.weave .pick.odd {
-  clip-path: inset(0 100% 0 0);       /* wiped from the right edge */
-  transform: translateX(-16px);
-}
-.weave.in .pick {
-  opacity: 1;
-  clip-path: inset(0 0 0 0);
-  transform: translateX(0);
-  transition:
-    opacity 0.6s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    clip-path 0.9s cubic-bezier(0.4, 0, 0.2, 1);
-  transition-delay: calc(var(--pick, 0) * 120ms);
-}
 
 /* ---------- Footer ---------- */
 footer.beater {
@@ -255,8 +206,7 @@ footer.beater .thread-dot { color: var(--gold); margin: 0 0.8rem; }
 ::selection { background: var(--madder); color: var(--warp-dark); }
 
 @media (prefers-reduced-motion: reduce) {
-  .weave .pick { transition: none !important; opacity: 1; clip-path: none; transform: none; }
-  .cloth-header { transition: none; }
+  .weave { opacity: 1; transition: none; }
 }
 
 /* ---------- Mobile ---------- */
@@ -284,10 +234,3 @@ footer.beater .thread-dot { color: var(--gold); margin: 0 0.8rem; }
   footer.beater { margin-top: 2.6rem; padding: 1.4rem 1.2rem 2rem; }
   footer.beater .thread-dot { margin: 0 0.5rem; }
 }
-
-/* Very small screens: hide the warp lines entirely rather than let them
-   alias into faint vertical streaks behind the text */
-@media (max-width: 480px) {
-  .loom { background: linear-gradient(180deg, var(--warp-deep), var(--warp-dark) 30%); }
-}
-
