@@ -258,3 +258,36 @@ footer.beater .thread-dot { color: var(--gold); margin: 0 0.8rem; }
   .weave .pick { transition: none !important; opacity: 1; clip-path: none; transform: none; }
   .cloth-header { transition: none; }
 }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+  header.beam { padding: 1.8rem 1.2rem 1.2rem; }
+  .beam-inner { flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+  nav.heddles a { margin-left: 0; margin-right: 1.4rem; }
+
+  .selvage { margin-top: 2.2rem; padding: 0 1.2rem; }
+  article { padding: 1.1rem 1.2rem 0.5rem; }
+  .cloth-header { padding: 0.8rem 1rem; }
+  .cloth-header h2 { font-size: 1.3rem; }
+  .tuck { font-size: 0.65rem; letter-spacing: 0.12em; }
+
+  .preview { margin-top: 0.8rem; }
+  .preview p { font-size: 0.94rem; line-height: 1.6; }
+  .continue { font-size: 0.66rem; letter-spacing: 0.22em; }
+
+  .working-area-inner { padding: 1.5rem 0 0.3rem; }
+  .working-area p { font-size: 0.98rem; line-height: 1.7; margin-bottom: 1.2em; }
+  .working-area p:first-of-type::first-letter {
+    font-size: 2.5em; line-height: 0.9;
+  }
+
+  footer.beater { margin-top: 2.6rem; padding: 1.4rem 1.2rem 2rem; }
+  footer.beater .thread-dot { margin: 0 0.5rem; }
+}
+
+/* Very small screens: hide the warp lines entirely rather than let them
+   alias into faint vertical streaks behind the text */
+@media (max-width: 480px) {
+  .loom { background: linear-gradient(180deg, var(--warp-deep), var(--warp-dark) 30%); }
+}
+

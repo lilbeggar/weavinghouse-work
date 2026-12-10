@@ -4,8 +4,7 @@ type: Field notes
 minutes: 7
 date: 2026-09-09
 ---
-
-A playable is a small machine for producing one feeling. Not a story, not quite a toy — a mechanism, threaded with intent, that someone else must throw the shuttle through to complete.
+This one is the placeholder text that I kept: A playable is a small machine for producing one feeling. Not a story, not quite a toy — a mechanism, threaded with intent, that someone else must throw the shuttle through to complete.
 
 I keep a notebook of mechanisms now: a door that only opens while you hold your breath; a garden that grows only when neglected; a map that redraws itself according to which rooms you lingered in. Half of them will never be built. The half-built ones are teaching me the rest.
 

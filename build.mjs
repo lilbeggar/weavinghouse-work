@@ -61,11 +61,13 @@ for (const file of slugs) {
 
   const date = meta.date || "";
   const type = meta.type || "Essay";
+  const byline = meta.byline || "";
 
   articles.push({
-    slug, title, date,
+    slug, title, date, byline,
     metaShort: `${type} · ${minutes} min${date ? " · " + formatDate(date, false) : ""}`,
     metaFull: `${type} · ${minutes} min${date ? " · " + formatDate(date, true) : ""}`,
+    byline,
     body: paragraphs.map(inline),
   });
 }
@@ -85,23 +87,32 @@ const indexMarkup = articles.map(a => `
         <div class="cloth-header">
           <a href="#/article/${a.slug}">
             <h2>${a.title}</h2>
-            <div class="tuck"><span><span class="shuttle">⟡</span>${a.metaShort}</span><span>warp held</span></div>
+            <div class="tuck"><span><span class="shuttle">⟡</span>${a.metaShort}</span><span>${a.byline || "&nbsp;"}</span></div>
           </a>
         </div>
         <div class="preview">
           <p>${a.body[0].replace(/<[^>]+>/g, "").slice(0, 160).trim()}…</p>
           <a class="continue" href="#/article/${a.slug}">Advance the warp →</a>
         </div>
-      </article>`).join("\n\n");
+      </article>`)
+    .join("\n\n");
 html = html.slice(0, indexStart) + "<!-- INDEX:BUILD -->" + indexMarkup + "\n    " + html.slice(indexEnd);
 
 // 2. Replace the ARTICLES map.
 const dataLiteral = "  const ARTICLES = " + JSON.stringify(
-  Object.fromEntries(articles.map(a => [a.slug, { title: a.title, meta: a.metaFull, body: a.body }])),
+  Object.fromEntries(articles.map(a => [a.slug, { title: a.title, meta: a.metaFull, byline: a.byline, body: a.body }])),
   null, 2).split("\n").join("\n  ") + ";";
 
 if (!/\bconst ARTICLES = /.test(html)) throw new Error("ARTICLES marker not found in template");
 html = html.replace(/\bconst ARTICLES = [\s\S]*?;\n/, dataLiteral + "\n");
+
+// 3. Stamp the footer with the build time.
+const stamp = new Date().toLocaleString("en-GB", {
+  day: "numeric", month: "short", year: "numeric",
+  hour: "2-digit", minute: "2-digit", hour12: false
+});
+html = html.replace(/<!-- BUILD:STAMP -->[\s\S]*?<!-- \/BUILD:STAMP -->/,
+  `<!-- BUILD:STAMP -->${stamp}<!-- /BUILD:STAMP -->`);
 
 writeFileSync(TEMPLATE, html);
 console.log(`Wove ${articles.length} essay(s):`);

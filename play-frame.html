@@ -17,6 +17,13 @@
     flex-direction: column;
     align-items: center;
   }
+  .table {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+    flex: 1;
+  }
   .stage {
     position: relative;
     width: 100%;
@@ -38,6 +45,34 @@
     content: ""; position: absolute; inset: 0; z-index: 2;
     border: 1px solid rgba(0,0,0,0.4); pointer-events: none;
   }
+
+  /* Marginalia: sits to the right of the stage where there's room,
+     slips below it when there isn't */
+  .margin-note {
+    width: 220px;
+    padding: 2.2rem 0 1.5rem 1.8rem;
+    color: #9a9184;
+    font-family: Georgia, "Iowan Old Style", serif;
+  }
+  .margin-note .note-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #a39a86;
+    margin-bottom: 0.8rem;
+  }
+  .margin-note p {
+    font-style: italic;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    white-space: pre-line;
+  }
+  .margin-note .rule {
+    height: 1px;
+    margin: 0.9rem 0;
+    background: linear-gradient(90deg, #5d564c, transparent);
+  }
+
   .back {
     position: fixed;
     top: 0.9rem;
@@ -55,17 +90,62 @@
     transition: color 0.2s;
   }
   .back:hover { color: #e9e0cf; }
+
+  /* Phones and narrow desktops: the playable keeps the room, the note goes under */
+  @media (max-width: 760px) {
+    .table { flex-direction: column; align-items: center; }
+    .stage {
+      max-width: 480px;
+      height: 70dvh;
+      margin-top: 3.2rem;          /* clears the back button */
+    }
+    .margin-note {
+      width: 100%;
+      max-width: 480px;
+      padding: 1.4rem 1.4rem 2.5rem;
+    }
+  }
 </style>
 </head>
 <body>
   <a class="back" href="playables.html">← the bench</a>
-  <div class="stage">
-    <iframe id="p" title="playable" allowfullscreen></iframe>
+  <div class="table">
+    <div class="stage">
+      <iframe id="p" title="playable" allowfullscreen></iframe>
+    </div>
+    <aside class="margin-note" aria-label="Keeper's notes">
+      <div class="note-title">From the bench book</div>
+      <p><!-- NOTE — your commentary goes between these arrows -->
+Keeper's notes, blank for now.</p>
+      <div class="rule"></div>
+    </aside>
   </div>
 <script>
   const params = new URLSearchParams(location.search);
   const name = (params.get("p") || "").replace(/[^a-z0-9-]/gi, "");
-  if (name) document.getElementById("p").src = "damiensplayables/" + name + "/index.html";
+  if (name) {
+    document.getElementById("p").src = "damiensplayables/" + name + "/index.html";
+    // pull the readable title out of the loaded page once it arrives
+    document.getElementById("p").addEventListener("load", () => {
+      try {
+        const t = document.getElementById("p").contentDocument.title;
+        if (t) document.title = t;
+      } catch (e) { /* fine to stay untitled */ }
+    });
+    // keeper's marginalia, from bench-notes.json
+    fetch("bench-notes.json")
+      .then(r => r.ok ? r.json() : {})
+      .then(notes => {
+        const text = (notes && notes[name]) || "";
+        if (text) {
+          document.querySelector(".margin-note p").textContent = text;
+        } else {
+          document.querySelector(".margin-note p").textContent =
+            "No note yet. (Edit bench-notes.json to add one.)";
+        }
+      })
+      .catch(() => {});
+  }
 </script>
 </body>
 </html>
